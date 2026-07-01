@@ -1,0 +1,37 @@
+# Environment variables – NEVER commit these
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Node modules
+node_modules/
+
+# Auto-generated backups (large binary files)
+backups/
+
+# Uploaded files (user data)
+uploads/
+
+# Database (JSON files with sensitive data)
+database/
+
+# Test files
+test.pdf
+test.zip
+
+# IDE / OS
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db

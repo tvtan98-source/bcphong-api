@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống quản lý theo dõi nhiệm vụ chỉ đạo và báo cáo của các Phòng thuộc Sở GDĐT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@latest/dist/plugins/monthSelect/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=4">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Login View -->
+        <div id="login-view" class="view glass-container active">
+            <div class="login-box">
+                <img src="https://f1.hcm.edu.vn/UploadImages/Config/hcmedu/Logo.png" alt="Logo" class="logo"
+                    onerror="this.onerror=null; this.src='https://via.placeholder.com/80x80?text=HCM+DOET';">
+                <h2 style="font-size: 1.2rem; line-height: 1.4;">SỞ GIÁO DỤC VÀ ĐÀO TẠO TP.HCM<br><span
+                        style="font-size: 1rem; color: var(--text-dark); text-transform: none; font-weight: 600;">Quản
+                        lý theo dõi nhiệm vụ, chỉ đạo và báo cáo</span></h2>
+                <form id="login-form">
+                    <div class="input-group">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="username" placeholder="Tên đăng nhập" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Mật khẩu" required>
+                    </div>
+                    <button type="submit" class="btn-primary glow-effect">Đăng Nhập <i
+                            class="fas fa-arrow-right"></i></button>
+                    <p id="login-error" class="error-msg"></p>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Dashboard View -->
+        <div id="main-view" class="view hidden" style="flex-direction: column;">
+
+            <header class="main-header"
+                style="display: flex; align-items: center; padding: 10px 30px; background: url('/images/trong_dong_bg.png') repeat center center; background-size: cover; border-bottom: 3px solid var(--primary); z-index: 20; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);">
+                <img src="https://f1.hcm.edu.vn/UploadImages/Config/hcmedu/Logo.png" alt="Logo" class="header-logo"
+                    style="width: 50px; height: 50px; object-fit: contain; margin-right: 20px;">
+                <h2
+                    style="margin: 0; color: var(--primary); font-size: 1.3rem; font-weight: 700; text-shadow: 1px 1px 0px rgba(255,255,255,0.9), -1px -1px 0px rgba(255,255,255,0.9), 1px -1px 0px rgba(255,255,255,0.9), -1px 1px 0px rgba(255,255,255,0.9), 0px 4px 4px rgba(0,0,0,0.1); line-height: 1.3;">
+                    <span class="header-title-main" style="text-transform: uppercase;">SỞ GIÁO DỤC VÀ ĐÀO TẠO THÀNH PHỐ
+                        HỒ CHÍ MINH</span><br>
+                    <span class="header-title-sub" style="font-size: 1.1rem; font-weight: 600;">Quản lý theo dõi nhiệm
+                        vụ, chỉ đạo và báo cáo</span>
+                </h2>
+            </header>
+
+            <div style="display: flex; flex: 1; overflow: hidden; position: relative;">
+                <nav class="sidebar glass-sidebar">
+                    <!-- user-info moved to topbar -->
+                    <ul class="nav-links">
+                        <li data-target="dashboard" class="active"><i class="fas fa-chart-pie"></i> Bảng điều khiển</li>
+
+                        <li data-target="report-dashboard" class="menu-category"
+                            style="cursor: pointer; margin-top: 10px; font-weight: 700; color: var(--primary); padding-right: 15px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <span><i class="fas fa-chart-line"></i> Quản lý Báo cáo</span>
+                                <i class="fas fa-chevron-right menu-toggle"
+                                    onclick="event.stopPropagation(); window.app.toggleSubmenu('reports-sub', this)"
+                                    style="padding: 5px;"></i>
+                            </div>
+                        </li>
+                        <ul id="reports-sub" class="submenu-group"
+                            style="list-style: none; padding: 0; margin: 0; display: block; overflow: hidden; transition: max-height 0.3s ease; max-height: 0px;">
+                            <li data-target="reports" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                                    class="fas fa-list"></i> Danh sách quản lý báo cáo</li>
+                            <li data-target="cycles" class="admin-only sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-calendar-alt"></i> Quản
+                                lý Chu kỳ</li>
+                            <li data-target="report-custom-fields" class="admin-only sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-cogs"></i> Cấu hình
+                                Trường Động BC</li>
+                            <li data-target="synthesize" class="admin-only sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-magic"
+                                    style="color: #f39c12;"></i> Trợ lý Tổng hợp</li>
+                        </ul>
+
+                        <li data-target="task-dashboard" class="menu-category"
+                            style="cursor: pointer; margin-top: 10px; font-weight: 700; color: var(--primary); padding-right: 15px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <span><i class="fas fa-tasks"></i> Quản lý Nhiệm vụ</span>
+                                <i class="fas fa-chevron-right menu-toggle"
+                                    onclick="event.stopPropagation(); window.app.toggleSubmenu('tasks-sub', this)"
+                                    style="padding: 5px;"></i>
+                            </div>
+                        </li>
+                        <ul id="tasks-sub" class="submenu-group"
+                            style="list-style: none; padding: 0; margin: 0; display: block; overflow: hidden; transition: max-height 0.3s ease; max-height: 0px;">
+                            <li data-target="tasks" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                                    class="fas fa-list"></i> Danh sách Nhiệm vụ</li>
+                            <li data-target="task-categories" class="admin-only sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-tags"></i> Quản lý Loại
+                                Nhiệm vụ</li>
+                            <li data-target="custom-fields" class="admin-only sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-cogs"></i> Cấu hình
+                                Trường Động</li>
+                            <li data-target="task-synthesize" class="admin-only sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-magic"
+                                    style="color: #f39c12;"></i> Trợ lý tổng hợp nhiệm vụ</li>
+                        </ul>
+
+                        <li class="menu-category admin-only"
+                            style="cursor: default; margin-top: 10px; font-weight: 700; color: var(--primary); padding-right: 15px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                                <span><i class="fas fa-tools"></i> Cấu hình chung</span>
+                                <i class="fas fa-chevron-right menu-toggle"
+                                    onclick="event.stopPropagation(); window.app.toggleSubmenu('config-sub', this)"
+                                    style="padding: 5px; cursor: pointer;"></i>
+                            </div>
+                        </li>
+                        <ul id="config-sub" class="submenu-group admin-only"
+                            style="list-style: none; padding: 0; margin: 0; display: block; overflow: hidden; transition: max-height 0.3s ease; max-height: 0px;">
+                            <li data-target="departments" class="sub-item"
+                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-building"></i> Danh mục
+                                Phòng ban</li>
+                            <li data-target="directors" class="sub-item" style="padding-left: 45px; font-size: 0.9em;">
+                                <i class="fas fa-user-tie"></i> Danh mục Người chỉ đạo
+                            </li>
+                            <li data-target="users" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                                    class="fas fa-users"></i> Quản lý Người dùng</li>
+                            <li data-target="audit-logs" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                                    class="fas fa-history"></i> Lịch sử hệ thống</li>
+                            <li data-target="settings" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                                    class="fas fa-database"></i> Sao lưu & Cài đặt hệ thống</li>
+                        </ul>
+
+                        <li data-target="documents" style="margin-top: 10px; font-weight: 700; color: var(--primary);">
+                            <i class="fas fa-folder-open"></i> Quản lý Tài liệu
+                        </li>
+                        <li data-target="manual" style="margin-top: 10px;"><i class="fas fa-book"></i> Hướng dẫn sử dụng
+                        </li>
+                    </ul>
+                    <!-- footer moved to topbar -->
+                </nav>
+                <!-- Sidebar Overlay for Mobile -->
+                <div id="sidebar-overlay" class="sidebar-overlay"
+                    onclick="document.querySelector('.sidebar').classList.remove('open'); this.classList.remove('active');">
+                </div>
+
+                <main class="content">
+                    <header class="topbar glass-topbar"
+                        style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center;">
+                            <button class="mobile-menu-btn"
+                                onclick="document.querySelector('.sidebar').classList.add('open'); document.getElementById('sidebar-overlay').classList.add('active');"><i
+                                    class="fas fa-bars"></i></button>
+                            <button class="desktop-menu-btn hidden-mobile"
+                                onclick="document.querySelector('.sidebar').classList.toggle('collapsed');"
+                                style="background: transparent; border: none; font-size: 1.2rem; color: var(--primary); margin-right: 15px; cursor: pointer;"
+                                title="Thu gọn/Mở rộng menu"><i class="fas fa-bars"></i></button>
+                            <h2 id="page-title" style="margin: 0;">Bảng điều khiển</h2>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div class="current-time hidden-mobile" id="clock"
+                                style="color: var(--text-light); font-weight: 500;"></div>
+
+                            <!-- Notification Bell -->
+                            <div id="notification-bell"
+                                style="position: relative; cursor: pointer; font-size: 1.5rem; color: var(--primary);"
+                                onclick="document.getElementById('deadline-notification-modal').classList.add('active');"
+                                title="Thông báo nhiệm vụ đến hạn">
+                                <i class="fas fa-bell"></i>
+                                <span id="notification-badge"
+                                    style="position: absolute; top: -5px; right: -8px; background: var(--danger); color: white; border-radius: 50%; font-size: 0.7rem; padding: 2px 6px; display: none; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">0</span>
+                            </div>
+
+                            <div class="header-user-profile" style="display: flex; align-items: center; gap: 10px;">
+                                <div class="hidden-mobile" style="text-align: right; line-height: 1.2;">
+                                    <div id="user-fullname" class="font-bold text-primary"></div>
+                                    <div id="user-role" class="text-sm opacity-80" style="color: var(--text-light);">
+                                    </div>
+                                </div>
+                                <div class="avatar" style="font-size: 2.2rem; color: var(--primary);"><i
+                                        class="fas fa-user-circle"></i></div>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button id="btn-change-password" class="btn-info btn-sm"
+                                    onclick="document.getElementById('change-password-modal').classList.add('active');"
+                                    title="Đổi mật khẩu" style="padding: 8px 12px;"><i class="fas fa-key"></i></button>
+                                <button id="btn-logout" class="btn-danger btn-sm" title="Đăng xuất"
+                                    style="padding: 8px 12px;"><i class="fas fa-sign-out-alt"></i></button>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Dynamic Content Area -->
+                    <div id="content-area" class="content-body">
+                        <!-- Dashboard Content -->
+                        <div id="section-dashboard" class="section active">
+                            <div class="action-bar" style="justify-content: flex-end; margin-bottom: 15px;">
+                                <div class="modern-select">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <select id="dashboard-cycle-filter" class="form-select"
+                                        onchange="window.app.loadDashboard()">
+                                        <option value="">-- Chu kỳ hiện tại --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="stats-grid">
+                                <div class="stat-card glass-card">
+                                    <div class="stat-icon bg-blue"><i class="fas fa-building"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Tổng số Phòng ban</h3>
+                                        <h2 id="stat-total-depts">0</h2>
+                                    </div>
+                                </div>
+                                <div class="stat-card glass-card">
+                                    <div class="stat-icon bg-green"><i class="fas fa-check-circle"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Báo cáo đã gửi</h3>
+                                        <h2 id="stat-submitted">0</h2>
+                                    </div>
+                                </div>
+                                <div class="stat-card glass-card">
+                                    <div class="stat-icon bg-purple"><i class="fas fa-thumbs-up"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Báo cáo đã duyệt</h3>
+                                        <h2 id="stat-approved">0</h2>
+                                    </div>
+                                </div>
+                                <div class="stat-card glass-card">
+                                    <div class="stat-icon bg-red"><i class="fas fa-times-circle"></i></div>
+                                    <div class="stat-details">
+                                        <h3>Báo cáo trả lại</h3>
+                                        <h2 id="stat-rejected">0</h2>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Report Chart -->
+                            <div class="card glass-card mt-20">
+                                <h3>Tổng quan Báo cáo (Chu kỳ hiện tại: <span id="current-cycle-name"
+                                        class="text-primary"></span>)</h3>
+                                <div class="chart-container" style="height: 300px; position: relative;">
+                                    <canvas id="dashboardChart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Task Charts -->
+                            <div class="mt-20">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                                    <h3 style="margin: 0;">Thống kê Nhiệm vụ</h3>
+                                    <button class="btn-secondary btn-sm"
+                                        onclick="window.app.toggleElement('dashboard-task-charts', this)">
+                                        <i class="fas fa-chevron-up"></i> <span>Thu gọn</span>
+                                    </button>
+                                </div>
+                                <div id="dashboard-task-charts" style="transition: all 0.3s ease; overflow: hidden;">
+                                    <!-- Middle row: Bar chart (full width) -->
+                                    <div class="glass-card"
+                                        style="height: 350px; position: relative; margin-top: 20px; padding: 20px;">
+                                        <h4 style="text-align: center; font-size: 14px; margin-bottom: 10px;">Hiệu suất
+                                            theo Phòng ban</h4>
+                                        <canvas id="taskDeptChart"></canvas>
+                                    </div>
+
+                                    <div class="grid-1-2" style="margin-top: 30px;">
+                                        <div class="glass-card"
+                                            style="height: 300px; position: relative; padding: 20px;">
+                                            <h4 style="text-align: center; font-size: 14px; margin-bottom: 10px;">Phân
+                                                bổ theo Nguồn chỉ đạo</h4>
+                                            <canvas id="taskCategoryChart"></canvas>
+                                        </div>
+                                        <div class="glass-card"
+                                            style="height: 300px; position: relative; padding: 20px;">
+                                            <h4 style="text-align: center; font-size: 14px; margin-bottom: 10px;">Xu
+                                                hướng Khối lượng Công việc theo Tháng</h4>
+                                            <canvas id="taskMonthChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Report Dashboard Content -->
+                        <div id="section-report-dashboard" class="section hidden">
+                            <div class="filter-bar mt-10" style="display: flex; gap: 15px; margin-bottom: 15px;">
+                                <div class="modern-select">
+                                    <i class="fas fa-calendar"></i>
+                                    <select id="filter-cycle-dashboard" class="form-select"
+                                        onchange="window.app.renderReportDashboard()">
+                                        <option value="">-- Tất cả chu kỳ --</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select admin-only">
+                                    <i class="fas fa-building"></i>
+                                    <select id="filter-dept-dashboard" class="form-select"
+                                        onchange="window.app.renderReportDashboard()">
+                                        <option value="">-- Tất cả phòng ban --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="chart-container glass-card mb-20 mt-10"
+                                style="height: 350px; display: flex; justify-content: center; align-items: center;">
+                                <canvas id="reportsChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Reports Content -->
+                        <div id="section-reports" class="section hidden">
+                            <div class="action-bar">
+                                <button id="btn-create-report" class="btn-primary admin-only"><i
+                                        class="fas fa-plus"></i>
+                                    Tạo Báo Cáo Mới</button>
+                                <div class="export-actions admin-only">
+                                    <select id="export-cycle-select" class="form-select"></select>
+                                    <button class="btn-success" onclick="exportReport('excel')"><i
+                                            class="fas fa-file-excel"></i> Xuất Excel</button>
+                                    <button class="btn-danger" onclick="exportReport('pdf')"><i
+                                            class="fas fa-file-pdf"></i>
+                                        Xuất PDF</button>
+                                    <button class="btn-info" onclick="exportReport('word')"><i
+                                            class="fas fa-file-word"></i>
+                                        Xuất Word</button>
+                                </div>
+                            </div>
+                            <div class="filter-bar mt-10" style="display: flex; gap: 15px; margin-bottom: 15px;">
+                                <div class="modern-select">
+                                    <i class="fas fa-calendar"></i>
+                                    <select id="filter-cycle" class="form-select"
+                                        onchange="window.app.renderReportsTable()">
+                                        <option value="">-- Tất cả chu kỳ --</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select admin-only">
+                                    <i class="fas fa-building"></i>
+                                    <select id="filter-dept" class="form-select"
+                                        onchange="window.app.renderReportsTable()">
+                                        <option value="">-- Tất cả phòng ban --</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="report-submission-stats" class="glass-card mb-20 admin-only"
+                                style="display: none; background-color: rgba(var(--primary-rgb), 0.05); border-left: 4px solid var(--primary);">
+                                <!-- Stats injected here -->
+                            </div>
+
+                            <div class="table-container glass-card mt-20">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Chu kỳ</th>
+                                            <th class="admin-only-col">Phòng ban</th>
+                                            <th>Trạng thái</th>
+                                            <th>Ngày cập nhật</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="reports-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Synthesize Assistant Section -->
+                        <div id="section-synthesize" class="section hidden admin-only">
+                            <div class="glass-card mb-20">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <h2 style="color: #f39c12; margin: 0;"><i class="fas fa-magic"></i> Trợ lý Tổng hợp
+                                        Báo cáo Thông minh</h2>
+                                    <button class="btn btn-primary" onclick="window.app.toggleAIChat('report')"
+                                        style="border-radius: 20px; padding: 8px 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); border: none; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+                                        <i class="fas fa-robot"></i> Mở Trợ lý AI Báo cáo
+                                    </button>
+                                </div>
+                                <p class="text-sm text-light mb-15">Trợ lý sẽ tự động thu thập toàn bộ báo cáo <b>đã
+                                        được duyệt</b> trong chu kỳ bạn chọn và gộp chung lại theo từng đề mục.</p>
+                                <div class="filter-bar"
+                                    style="display: flex; gap: 15px; margin-bottom: 15px; align-items: center;">
+                                    <div class="modern-select">
+                                        <i class="fas fa-calendar"></i>
+                                        <select id="synthesize-cycle-select" class="form-select">
+                                            <option value="">-- Chọn chu kỳ --</option>
+                                        </select>
+                                    </div>
+                                    <button class="btn-warning" onclick="window.app.executeSynthesize()"><i
+                                            class="fas fa-bolt"></i> Bắt đầu Tổng hợp</button>
+                                </div>
+                            </div>
+
+                            <div id="synthesize-loading" style="text-align: center; padding: 40px; display: none;">
+                                <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--primary);"></i>
+                                <p class="mt-10">Đang tổng hợp dữ liệu, vui lòng chờ...</p>
+                            </div>
+
+                            <div id="synthesize-result-container" class="glass-card"
+                                style="background: #fff; color: #000; min-height: 400px; display: none;">
+                                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px; gap: 10px;">
+                                    <button type="button" class="btn-info"
+                                        onclick="window.app.copySynthesizeResult()"><i class="fas fa-copy"></i> Copy Nội
+                                        dung để Paste vào Word</button>
+                                    <button type="button" class="btn-primary"
+                                        onclick="window.app.exportHtmlToWord('synthesize-result', 'TongHopBaoCao')"><i
+                                            class="fas fa-file-word"></i> Xuất file Word</button>
+                                </div>
+                                <div id="synthesize-result" style="text-align: left;">
+                                    <!-- Content will be injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Other sections (Cycles, Departments, Users) -->
+                        <!-- I will keep them simple for brevity but maintain the aesthetic -->
+                        <div id="section-cycles" class="section hidden">
+                            <div class="action-bar">
+                                <button class="btn-primary" onclick="window.app.openCycleModal()"><i class="fas fa-plus"></i> Thêm Chu kỳ thủ công</button>
+                                <button id="btn-smart-add-cycle" class="btn-success"
+                                    onclick="window.app.openSmartCycleModal()"><i class="fas fa-magic"></i> Thêm Nhanh (Smart)</button>
+                            </div>
+                            <div class="filter-bar mt-10" style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                                <div class="modern-select">
+                                    <i class="fas fa-filter"></i>
+                                    <select id="filter-cycle-type" class="form-select" onchange="window.app.renderCyclesTable()">
+                                        <option value="">-- Tất cả loại --</option>
+                                        <option value="Báo cáo tuần">Báo cáo tuần</option>
+                                        <option value="Báo cáo tháng">Báo cáo tháng</option>
+                                        <option value="Báo cáo quý">Báo cáo quý</option>
+                                        <option value="Báo cáo năm">Báo cáo năm</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-info-circle"></i>
+                                    <select id="filter-cycle-status" class="form-select" onchange="window.app.renderCyclesTable()">
+                                        <option value="">-- Tất cả trạng thái --</option>
+                                        <option value="active">Đang mở</option>
+                                        <option value="inactive">Đã đóng</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select no-arrow" style="flex: 1; display: flex; align-items: center; background: var(--glass-bg); border-radius: 8px; border: 1px solid var(--border-color); padding: 0 10px; min-width: 250px;">
+                                    <i class="fas fa-search" style="color: var(--text-secondary); margin-right: 10px;"></i>
+                                    <input type="text" id="filter-cycle-name" class="form-control" placeholder="Tìm kiếm tên chu kỳ..." oninput="window.app.renderCyclesTable()" style="border: none; background: transparent; padding: 10px 0; width: 100%; outline: none; box-shadow: none;">
+                                </div>
+                            </div>
+                            <div class="table-container glass-card mt-20">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tên Chu Kỳ</th>
+                                            <th>Từ Ngày</th>
+                                            <th>Đến Ngày</th>
+                                            <th>Loại</th>
+                                            <th>Trạng thái</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cycles-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div id="section-departments" class="section hidden"></div>
+                        <div id="section-directors" class="section hidden"></div>
+                        <div id="section-users" class="section hidden"></div>
+
+                        <!-- Manual Section -->
+                        <div id="section-manual" class="section hidden">
+                            <div class="glass-card" style="padding: 30px;">
+                                <h2
+                                    style="color: var(--primary); border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-bottom: 20px;">
+                                    <i class="fas fa-book"></i> Hướng Dẫn Sử Dụng Chi Tiết Hệ Thống
+                                </h2>
+
+                                <p style="font-size: 1.1rem; line-height: 1.6;">Hệ thống Quản lý và theo dõi nhiệm vụ
+                                    chỉ đạo, báo cáo của Sở Giáo dục và Đào tạo TP.HCM là giải pháp toàn diện giúp số
+                                    hóa quy trình báo cáo, giao việc và tổng hợp dữ liệu giữa các phòng ban.</p>
+
+                                <h3 class="mt-20"><i class="fas fa-sign-in-alt text-primary"></i> 1. Đăng Nhập và Giao
+                                    Diện Chính</h3>
+                                <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li><strong>Đăng nhập:</strong> Truy cập hệ thống, nhập tên đăng nhập và mật khẩu.
+                                        Hệ thống phân quyền rõ ràng cho Quản trị viên (Admin) và Người dùng Phòng ban.
+                                    </li>
+                                    <li><strong>Đổi mật khẩu & Đăng xuất:</strong> Ở góc trên bên phải màn hình
+                                        (Topbar), nhấn vào biểu tượng <strong>Chìa khóa</strong> để đổi mật khẩu hoặc
+                                        biểu tượng <strong>Đăng xuất</strong> để thoát.</li>
+                                </ul>
+
+                                <h3 class="mt-20"><i class="fas fa-chart-pie text-primary"></i> 2. Bảng Điều Khiển
+                                    (Dashboard)</h3>
+                                <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li>Cung cấp cái nhìn tổng quan trực quan: thống kê tổng số báo cáo, biểu đồ tỷ lệ
+                                        hoàn thành, khối lượng nhiệm vụ.</li>
+                                    <li>Cho phép lọc xem biểu đồ thống kê theo Chu kỳ, theo Tháng, hoặc theo Phòng ban.
+                                    </li>
+                                </ul>
+
+                                <h3 class="mt-20"><i class="fas fa-file-alt text-primary"></i> 3. Phân Hệ Quản Lý Báo
+                                    Cáo</h3>
+                                <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li><strong>Tạo và Gửi báo cáo:</strong> Điền thông tin vào các trường dữ liệu, có
+                                        thể lưu nháp hoặc gửi duyệt.</li>
+                                    <li><strong>Phê duyệt (Lãnh đạo):</strong> Lãnh đạo có thể duyệt hoặc trả lại kèm lý
+                                        do. Khi duyệt, số liệu sẽ được chốt.</li>
+                                    <li><strong>Trợ lý AI Tổng hợp:</strong> Tự động tổng hợp báo cáo đã duyệt thành báo
+                                        cáo chung, chắt lọc nội dung thông minh.</li>
+                                    <li><strong>Xuất Báo Cáo:</strong> Cho phép xuất linh hoạt ra định dạng Word, Excel,
+                                        PDF.</li>
+                                </ul>
+
+                                <h3 class="mt-20"><i class="fas fa-tasks text-primary"></i> 4. Phân Hệ Quản Lý Nhiệm Vụ
+                                </h3>
+                                <ul style="line, line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li><strong>Danh sách nhiệm vụ:</strong> Thêm mới, sửa, xóa, theo dõi tiến độ. Hỗ
+                                        trợ import/export dữ liệu Excel.</li>
+                                    <li><strong>Trợ lý AI Nhiệm vụ:</strong> Tự động thu thập, phân loại tiến độ nhiệm
+                                        vụ.</li>
+                                    <li><strong>Cảnh báo:</strong> Có chuông thông báo nhiệm vụ sắp đến hạn hoặc trễ hạn
+                                        để xử lý kịp thời.</li>
+                                </ul>
+
+                                <h3 class="mt-20"><i class="fas fa-cogs text-primary"></i> 5. Quản Lý Danh Mục & Cấu
+                                    Hình (Admin)</h3>
+                                <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li>Quản lý Chu kỳ, Phòng ban, Người chỉ đạo và Người dùng.</li>
+                                    <li><strong>Cấu hình Trường động (Custom Fields):</strong> Khai báo linh hoạt các
+                                        trường dữ liệu cần thiết cho báo cáo/nhiệm vụ.</li>
+                                    <li>Thiết lập hệ thống, cấu hình nhãn báo cáo và sao lưu dữ liệu hệ thống.</li>
+                                </ul>
+
+                                <h3 class="mt-20"><i class="fas fa-folder-open text-primary"></i> 6. Quản Lý Tài Liệu
+                                </h3>
+                                <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li>Khu vực lưu trữ, chia sẻ văn bản, quyết định nội bộ. Hỗ trợ tính năng xem trước
+                                        (preview) và tải xuống trực tiếp.</li>
+                                </ul>
+
+
+                            </div>
+                        </div>
+
+                        <!-- Task Dashboard Section -->
+                        <div id="section-task-dashboard" class="section hidden">
+                            <div class="filter-bar mt-10"
+                                style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                                <div class="modern-select">
+                                    <i class="fas fa-filter"></i>
+                                    <select id="filter-task-type-dashboard" class="form-select"
+                                        onchange="window.app.renderTaskDashboard()">
+                                    </select>
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-calendar"></i>
+                                    <input type="text" id="filter-task-month-dashboard"
+                                        class="form-control month-picker" placeholder="Chọn tháng..."
+                                        onchange="window.app.renderTaskDashboard()">
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-building"></i>
+                                    <select id="filter-task-dept-dashboard" class="form-select"
+                                        onchange="window.app.renderTaskDashboard()">
+                                        <option value="">-- Tất cả phòng ban --</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-20 mt-10">
+                                <h3 style="margin: 0; margin-bottom: 15px;">Biểu đồ Thống kê Nhiệm vụ</h3>
+                                <div id="task-charts-container" style="transition: all 0.3s ease; overflow: hidden;">
+                                    <!-- Top row: Circular charts -->
+                                    <div class="grid-2" style="margin-bottom: 20px;">
+                                        <div class="glass-card"
+                                            style="height: 280px; position: relative; display: flex; justify-content: center; align-items: center; padding: 20px;">
+                                            <canvas id="tasksChart"></canvas>
+                                        </div>
+                                        <div class="glass-card"
+                                            style="height: 280px; position: relative; padding: 20px;">
+                                            <canvas id="tasksCategoryChart"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!-- Middle row: Bar chart (full width) -->
+                                    <div class="glass-card"
+                                        style="height: 350px; position: relative; margin-bottom: 20px; padding: 20px;">
+                                        <canvas id="tasksDeptChart"></canvas>
+                                    </div>
+
+                                    <!-- Bottom row: Line chart (full width) -->
+                                    <div class="glass-card" style="height: 350px; position: relative; padding: 20px;">
+                                        <canvas id="tasksMonthChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tasks Section -->
+                        <div id="section-tasks" class="section hidden">
+                            <div class="action-bar">
+                                <button id="btn-create-task" class="btn-primary admin-only"><i class="fas fa-plus"></i>
+                                    Thêm Nhiệm vụ</button>
+                                <div class="export-actions admin-only"
+                                    style="display: flex; gap: 10px; align-items: center;">
+                                    <button class="btn-danger" id="btn-bulk-delete-tasks"
+                                        onclick="window.app.bulkDeleteTasks()" style="display: none;"><i
+                                            class="fas fa-trash-alt"></i> Xóa đã chọn (<span
+                                            id="bulk-delete-count">0</span>)</button>
+                                    <button class="btn-info"
+                                        onclick="document.getElementById('import-task-modal').classList.add('active');"><i
+                                            class="fas fa-file-import"></i> Import Excel</button>
+                                    <button class="btn-success" onclick="window.app.exportTasks()"><i
+                                            class="fas fa-file-excel"></i> Xuất Excel</button>
+                                </div>
+                            </div>
+                            <div class="filter-bar mt-10"
+                                style="display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap;">
+                                <div class="modern-select">
+                                    <i class="fas fa-filter"></i>
+                                    <select id="filter-task-type" class="form-select" onchange="window.app.loadTasks()">
+                                    </select>
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-calendar"></i>
+                                    <input type="text" id="filter-task-month" class="form-control month-picker"
+                                        placeholder="Chọn tháng..." onchange="window.app.loadTasks()">
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-building"></i>
+                                    <select id="filter-task-dept" class="form-select"
+                                        onchange="window.app.currentPage = 1; window.app.renderTasksTable()">
+                                        <option value="">-- Tất cả phòng ban --</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-user-tie"></i>
+                                    <select id="filter-task-director" class="form-select"
+                                        onchange="window.app.currentPage = 1; window.app.renderTasksTable()">
+                                        <option value="">-- Tất cả người chỉ đạo --</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select">
+                                    <i class="fas fa-tasks"></i>
+                                    <select id="filter-task-progress" class="form-select"
+                                        onchange="window.app.currentPage = 1; window.app.renderTasksTable()">
+                                        <option value="">-- Tất cả tiến độ --</option>
+                                        <option value="1">Đang thực hiện - Trong hạn</option>
+                                        <option value="2">Đang thực hiện - Trễ hạn</option>
+                                        <option value="3">Hoàn thành - Đúng hạn</option>
+                                        <option value="4">Hoàn thành - Trễ hạn</option>
+                                    </select>
+                                </div>
+                                <div class="modern-select no-arrow"
+                                    style="flex: 1; display: flex; align-items: center; background: var(--glass-bg); border-radius: 8px; border: 1px solid var(--border-color); padding: 0 10px; min-width: 250px;">
+                                    <i class="fas fa-search"
+                                        style="color: var(--text-secondary); margin-right: 10px;"></i>
+                                    <input type="text" id="filter-task-search" class="form-control"
+                                        placeholder="Tìm kiếm từ khóa (trích yếu, nội dung...)"
+                                        oninput="window.app.currentPage = 1; window.app.renderTasksTable()"
+                                        style="border: none; background: transparent; padding: 10px 0; width: 100%; outline: none; box-shadow: none;">
+                                </div>
+                            </div>
+
+                            <div class="table-container glass-card mt-20" style="overflow-x: auto;">
+                                <table class="data-table">
+                                    <thead id="tasks-thead">
+                                        <!-- Dynamic headers -->
+                                    </thead>
+                                    <tbody id="tasks-tbody"></tbody>
+                                </table>
+                                <div id="tasks-pagination" class="pagination-container mt-10"></div>
+                            </div>
+                        </div>
+
+                        <!-- Task Synthesize Assistant Section -->
+                        <div id="section-task-synthesize" class="section hidden admin-only">
+                            <div class="glass-card mb-20" style="position: relative; z-index: 10;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <h2 style="color: #f39c12; margin: 0;"><i class="fas fa-magic"></i> Trợ lý Tổng hợp
+                                        Nhiệm vụ Thông minh</h2>
+                                    <button class="btn btn-primary" onclick="window.app.toggleAIChat('task')"
+                                        style="border-radius: 20px; padding: 8px 15px; font-weight: 500; display: flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+                                        <i class="fas fa-robot"></i> Mở Trợ lý AI
+                                    </button>
+                                </div>
+                                <p class="text-sm text-light mb-15">Trợ lý sẽ tự động thu thập và phân loại nhiệm vụ của
+                                    các Phòng ban theo tiến độ trong khoảng thời gian bạn chọn.</p>
+                                <div class="filter-bar"
+                                    style="display: flex; gap: 15px; margin-bottom: 15px; align-items: center; flex-wrap: wrap;">
+                                    <div class="modern-select">
+                                        <i class="fas fa-calendar"></i>
+                                        <input type="text" id="synthesize-task-month" class="form-control month-picker"
+                                            placeholder="Lọc theo tháng...">
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span style="color: var(--text-secondary); font-weight: bold;">HOẶC</span>
+                                    </div>
+                                    <div class="modern-select">
+                                        <i class="fas fa-calendar-week"></i>
+                                        <input type="week" id="synthesize-task-week" class="form-control"
+                                            title="Lọc theo tuần">
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span style="color: var(--text-secondary); font-weight: bold;">HOẶC</span>
+                                    </div>
+                                    <div class="modern-select" style="min-width: 140px;">
+                                        <input type="date" id="synthesize-task-start-date" class="form-control"
+                                            title="Từ ngày">
+                                    </div>
+                                    <div class="modern-select" style="min-width: 140px;">
+                                        <input type="date" id="synthesize-task-end-date" class="form-control"
+                                            title="Đến ngày">
+                                    </div>
+
+                                    <div class="multi-select-container" id="synthesize-dept-container">
+                                        <div class="multi-select-button"
+                                            onclick="document.getElementById('synthesize-dept-dropdown').classList.toggle('show')">
+                                            <span>Chọn Phòng ban</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="multi-select-dropdown" id="synthesize-dept-dropdown">
+                                            <!-- Checkboxes will be rendered here -->
+                                        </div>
+                                    </div>
+
+                                    <div class="multi-select-container" id="synthesize-cat-container">
+                                        <div class="multi-select-button"
+                                            onclick="document.getElementById('synthesize-cat-dropdown').classList.toggle('show')">
+                                            <span>Chọn Loại nhiệm vụ</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="multi-select-dropdown" id="synthesize-cat-dropdown">
+                                            <!-- Checkboxes will be rendered here -->
+                                        </div>
+                                    </div>
+
+                                    <button class="btn-warning" onclick="window.app.executeTaskSynthesize()"><i
+                                            class="fas fa-bolt"></i> Bắt đầu Tổng hợp</button>
+                                </div>
+                            </div>
+
+                            <div id="synthesize-task-loading" style="text-align: center; padding: 40px; display: none;">
+                                <i class="fas fa-spinner fa-spin fa-3x" style="color: var(--primary);"></i>
+                                <p class="mt-10">Đang tổng hợp dữ liệu, vui lòng chờ...</p>
+                            </div>
+
+                            <div id="synthesize-task-result-container" class="glass-card"
+                                style="background: #fff; color: #000; min-height: 400px; display: none;">
+                                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px; gap: 10px;">
+                                    <button type="button" class="btn-info"
+                                        onclick="window.app.copyTaskSynthesizeResult()"><i class="fas fa-copy"></i> Copy
+                                        Nội dung để Paste vào Word</button>
+                                    <button type="button" class="btn-primary"
+                                        onclick="window.app.exportHtmlToWord('synthesize-task-result', 'TongHopNhiemVu')"><i
+                                            class="fas fa-file-word"></i> Xuất file Word</button>
+                                </div>
+                                <div id="synthesize-task-result" style="text-align: left;">
+                                    <!-- Content will be injected here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Report Custom Fields Section -->
+                        <div id="section-report-custom-fields" class="section hidden">
+                            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+
+                                <!-- Cột Trái: Bảng danh sách trường động -->
+                                <div style="flex: 2; min-width: 400px;">
+                                    <div class="action-bar" style="margin-bottom: 15px;">
+                                        <button onclick="window.app.openReportCustomFieldModal()"
+                                            class="btn-primary admin-only"><i class="fas fa-plus"></i> Thêm Trường Động
+                                            BC</button>
+                                    </div>
+                                    <div class="table-container glass-card">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Loại báo cáo</th>
+                                                    <th>Trường dữ liệu</th>
+                                                    <th>Nhãn hiển thị</th>
+                                                    <th>Loại Dữ liệu</th>
+                                                    <th>Bắt buộc</th>
+                                                    <th>Thao tác</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="report-custom-fields-tbody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Cột Phải: Form Cấu hình Nhãn -->
+                                <div style="flex: 1; min-width: 350px;">
+                                    <div class="glass-card" style="padding: 25px;">
+                                        <h2
+                                            style="margin-bottom: 20px; color: var(--primary); font-size: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                                            <i class="fas fa-cog"></i> Nhãn Báo cáo mặc định
+                                        </h2>
+                                        <form id="settings-form">
+                                            <div class="form-group">
+                                                <label>Loại Báo cáo áp dụng:</label>
+                                                <select id="setting-report-type" class="form-select"
+                                                    onchange="window.app.loadSettingsFormForType(this.value)">
+                                                    <option value="WEEK">Báo cáo theo Tuần</option>
+                                                    <option value="MONTH">Báo cáo theo Tháng</option>
+                                                    <option value="QUARTER">Báo cáo theo Quý</option>
+                                                    <option value="YEAR">Báo cáo theo Năm</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label id="label-setting-mainAgencyWorks">Trường 1 (Mặc định: I. Công
+                                                    tác chính của cơ quan):</label>
+                                                <input type="text" id="setting-mainAgencyWorks" class="form-control"
+                                                    required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label id="label-setting-mainDepartmentWorks">Trường 2 (Mặc định: II.
+                                                    Công tác chính của các phòng ban):</label>
+                                                <input type="text" id="setting-mainDepartmentWorks" class="form-control"
+                                                    required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label id="label-setting-focusWorksThisWeek">Trường 3 (Mặc định: III.
+                                                    Công tác trọng tâm tuần này):</label>
+                                                <input type="text" id="setting-focusWorksThisWeek" class="form-control"
+                                                    required>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Trường 4 (Mặc định: IV. Công tác chuyển đổi số):</label>
+                                                <input type="text" id="setting-digitalTransformationWorks"
+                                                    class="form-control" required>
+                                            </div>
+                                            <div class="form-actions"
+                                                style="justify-content: flex-end; margin-top: 25px;">
+                                                <button type="submit" class="btn-primary" style="width: 100%;">Lưu Cài
+                                                    đặt</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- Custom Fields Section -->
+                        <div id="section-custom-fields" class="section hidden">
+                            <div class="action-bar">
+                                <button onclick="window.app.openCustomFieldModal()" class="btn-primary admin-only"><i
+                                        class="fas fa-plus"></i> Thêm Trường Động</button>
+                            </div>
+                            <div class="table-container glass-card mt-20">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Loại nhiệm vụ</th>
+                                            <th>Trường dữ liệu</th>
+                                            <th>Nhãn hiển thị</th>
+                                            <th>Loại Dữ liệu</th>
+                                            <th>Bắt buộc</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="custom-fields-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Task Categories Section -->
+                        <div id="section-task-categories" class="section hidden admin-only">
+                            <div class="action-bar">
+                                <button class="btn-primary" onclick="window.app.openTaskCategoryModal()"><i
+                                        class="fas fa-plus"></i> Tạo Loại Nhiệm vụ</button>
+                            </div>
+                            <div class="table-container glass-card mt-20">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Tên Loại Nhiệm vụ</th>
+                                            <th>Trạng thái</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="task-categories-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Settings Section -->
+                        <div id="section-settings" class="section hidden admin-only">
+                            <div class="glass-card mb-20" style="padding: 30px; max-width: 800px; margin: 0 auto;">
+                                <h2 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-database"></i>
+                                    Sao lưu Hệ thống Thủ công</h2>
+                                <p class="text-sm text-light mb-15">Tải xuống toàn bộ dữ liệu cấu hình, báo cáo và tệp
+                                    đính kèm dưới dạng file nén (.zip).</p>
+                                <button class="btn-success" onclick="window.app.backupData()"><i
+                                        class="fas fa-download"></i> Tạo bản sao lưu ngay</button>
+                            </div>
+
+                            <div class="glass-card mb-20" style="padding: 30px; max-width: 800px; margin: 20px auto 0;">
+                                <h2 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-history"></i>
+                                    Lịch sử Sao lưu Tự động (Hàng tuần)</h2>
+                                <p class="text-sm text-light mb-15">Hệ thống tự động sao lưu vào lúc 02:00 sáng Chủ Nhật
+                                    hàng tuần (lưu tối đa 5 bản gần nhất).</p>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Tên File</th>
+                                                <th>Ngày tạo</th>
+                                                <th>Dung lượng</th>
+                                                <th>Thao tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="auto-backups-tbody">
+                                            <!-- Danh sách tự động chèn vào đây -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Manual Section -->
+                        <div id="section-manual" class="section hidden">
+                            <div class="glass-card manual-content"
+                                style="padding: 40px; max-width: 900px; margin: 0 auto; line-height: 1.6; font-size: 0.95rem;">
+                                <h1 style="text-align: center; color: var(--primary); margin-bottom: 30px;">TÀI LIỆU
+                                    HƯỚNG DẪN SỬ DỤNG</h1>
+
+
+
+                                <h2
+                                    style="border-bottom: 2px solid var(--primary); padding-bottom: 10px; margin-top: 30px;">
+                                    <i class="fas fa-shield-alt"></i> A. Thông tin chung & Tài khoản
+                                </h2>
+                                <h3 style="margin-top: 20px;">1. Đăng nhập hệ thống</h3>
+                                <p style="margin-bottom: 10px;">Truy cập vào đường dẫn của hệ thống, sử dụng <strong>Tên
+                                        đăng nhập</strong> và <strong>Mật khẩu</strong> được cấp để đăng nhập.</p>
+
+                                <h3 style="margin-top: 20px;">2. Đổi mật khẩu</h3>
+                                <p style="margin-bottom: 10px;">Để đảm bảo an toàn, sau khi đăng nhập lần đầu, bạn nên
+                                    đổi mật khẩu.</p>
+                                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                                    <li>Nhấp vào nút <strong>Đổi mật khẩu</strong> (biểu tượng chìa khóa) ở góc dưới
+                                        cùng bên trái màn hình.</li>
+                                    <li>Nhập mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu mới (tối thiểu 6 ký
+                                        tự).</li>
+                                    <li>Bấm <strong>Đổi Mật Khẩu</strong> để lưu lại.</li>
+                                </ul>
+
+                                <h2
+                                    style="border-bottom: 2px solid var(--secondary); padding-bottom: 10px; margin-top: 40px; color: var(--secondary);">
+                                    <i class="fas fa-user-tie"></i> B. Dành cho Lãnh đạo Phòng (Người báo cáo)
+                                </h2>
+                                <h3 style="margin-top: 20px;">1. Tạo báo cáo mới</h3>
+                                <p style="margin-bottom: 10px;">Từ thanh điều hướng bên trái, chọn <strong>Quản lý Báo
+                                        cáo</strong>. Sau đó bấm nút <strong>Tạo Báo Cáo Mới</strong> ở góc trên bên
+                                    phải.</p>
+                                <p style="margin-bottom: 10px;">Trong hộp thoại tạo báo cáo, bạn cần điền các thông tin
+                                    sau:</p>
+                                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                                    <li><strong>Chu kỳ báo cáo:</strong> Chọn tuần/tháng tương ứng (Chỉ hiện các chu kỳ
+                                        đang mở).</li>
+                                    <li><strong>I. Công tác chính của cơ quan:</strong> (Chỉ dành cho Admin điền).</li>
+                                    <li><strong>II. Công tác chính của phòng ban:</strong> Nhập nội dung công việc đã
+                                        thực hiện trong kỳ.</li>
+                                    <li><strong>III. Công tác trọng tâm tuần này:</strong> Nhập dự kiến công việc trọng
+                                        tâm cho kỳ tiếp theo.</li>
+                                    <li><strong>IV. Công tác chuyển đổi số:</strong> (Nếu có).</li>
+                                    <li><strong>Tệp đính kèm:</strong> Tải lên các file minh chứng (Word, Excel,
+                                        PDF...).</li>
+                                </ul>
+
+                                <h3 style="margin-top: 20px;">2. Lưu nháp và Gửi báo cáo</h3>
+                                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                                    <li>Bấm <strong>Lưu Nháp</strong>: Nếu bạn chưa viết xong và muốn lưu lại để viết
+                                        tiếp sau (Trạng thái: <em>Bản nháp</em>). Báo cáo nháp chưa được gửi lên Admin.
+                                    </li>
+                                    <li>Bấm <strong>Gửi Báo Cáo</strong>: Báo cáo sẽ được chuyển thẳng đến Quản trị viên
+                                        để chờ duyệt (Trạng thái: <em>Chờ duyệt</em>). Bạn sẽ không thể sửa lại sau khi
+                                        đã gửi.</li>
+                                </ul>
+
+                                <h3 style="margin-top: 20px;">3. Sửa báo cáo bị trả lại</h3>
+                                <p style="margin-bottom: 10px;">Nếu Admin từ chối báo cáo của bạn, trạng thái báo cáo sẽ
+                                    chuyển thành <em>Bị trả lại</em> kèm theo ghi chú phản hồi. Bạn có thể mở lại báo
+                                    cáo đó, chỉnh sửa nội dung theo yêu cầu và bấm <strong>Gửi Báo Cáo</strong> một lần
+                                    nữa.</p>
+
+                                <h2
+                                    style="border-bottom: 2px solid var(--danger); padding-bottom: 10px; margin-top: 40px; color: var(--danger);">
+                                    <i class="fas fa-user-cog"></i> C. Dành cho Quản trị viên (Admin)
+                                </h2>
+                                <h3 style="margin-top: 20px;">1. Quản lý Danh mục & Người dùng</h3>
+                                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                                    <li><strong>Quản lý Chu kỳ:</strong> Tạo các tuần/tháng báo cáo mới. Chỉ những chu
+                                        kỳ ở trạng thái <em>Đang mở</em> thì Lãnh đạo phòng mới có thể nộp báo cáo.</li>
+                                    <li><strong>Quản lý Phòng ban:</strong> Thêm, sửa, xóa các phòng ban trong Sở.</li>
+                                    <li><strong>Quản lý Người dùng:</strong> Cấp tài khoản mới cho Lãnh đạo phòng, reset
+                                        mật khẩu khi cần thiết.</li>
+                                </ul>
+
+                                <h3 style="margin-top: 20px;">2. Kiểm duyệt báo cáo</h3>
+                                <p style="margin-bottom: 10px;">Trong mục <strong>Quản lý Báo cáo</strong>, Admin có thể
+                                    xem toàn bộ báo cáo của các phòng ban gửi lên.</p>
+                                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                                    <li>Chọn báo cáo đang <em>Chờ duyệt</em> để xem chi tiết.</li>
+                                    <li>Bấm <strong>Phê Duyệt</strong> nếu nội dung đạt yêu cầu.</li>
+                                    <li>Bấm <strong>Trả Lại</strong> và nhập lý do nếu yêu cầu phòng ban làm lại.</li>
+                                </ul>
+
+                                <h3 style="margin-top: 20px;">3. Xuất báo cáo (Excel / PDF / Word)</h3>
+                                <p style="margin-bottom: 10px;">Tại trang <strong>Quản lý Báo cáo</strong>, Admin chọn
+                                    Chu kỳ cần xuất ở góc trên bên phải, sau đó chọn định dạng mong muốn:</p>
+                                <ul style="margin-left: 20px; margin-bottom: 10px;">
+                                    <li><strong>Xuất Word/PDF:</strong> Hệ thống sẽ tự động ghép nối và tổng hợp báo cáo
+                                        của tất cả các phòng ban thành một văn bản báo cáo hành chính chuẩn mực.</li>
+                                    <li><strong>Xuất Excel:</strong> Xuất bảng dữ liệu chi tiết của từng phòng ban.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Documents Section -->
+                        <div id="section-documents" class="section hidden">
+                            <div class="action-bar">
+                                <button class="btn-primary" onclick="window.app.openDocumentModal()"><i
+                                        class="fas fa-upload"></i> Tải lên Tài liệu</button>
+                            </div>
+
+                            <div class="filter-bar mt-10"
+                                style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); padding: 18px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); border: 1px solid rgba(255,255,255,0.6);">
+                                <div style="flex: 1; min-width: 250px; position: relative;">
+                                    <i class="fas fa-search"
+                                        style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--primary); font-size: 1.1em; pointer-events: none; z-index: 1;"></i>
+                                    <input type="text" id="search-document" class="form-control"
+                                        style="width: 100%; padding-left: 45px; border-radius: 24px; border: 1px solid rgba(0,0,0,0.08); background: #f8fafc; box-shadow: inset 0 2px 4px rgba(0,0,0,0.01); height: 44px;"
+                                        placeholder="Tìm kiếm theo số hiệu, trích yếu..."
+                                        oninput="window.app.renderDocuments()">
+                                </div>
+                                <div style="flex: 1; min-width: 200px; position: relative;">
+                                    <i class="fas fa-building"
+                                        style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--secondary); font-size: 1.1em; pointer-events: none; z-index: 1;"></i>
+                                    <select id="filter-doc-agency" class="form-control"
+                                        style="width: 100%; padding-left: 45px; padding-right: 40px; border-radius: 24px; border: 1px solid rgba(0,0,0,0.08); background: #f8fafc; box-shadow: inset 0 2px 4px rgba(0,0,0,0.01); height: 44px; appearance: none; cursor: pointer;"
+                                        onchange="window.app.renderDocuments()">
+                                        <option value="">-- Tất cả cơ quan ban hành --</option>
+                                    </select>
+                                    <i class="fas fa-chevron-down"
+                                        style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--text-light); pointer-events: none; font-size: 0.9em;"></i>
+                                </div>
+                                <div style="width: 160px; position: relative;">
+                                    <span
+                                        style="position: absolute; top: -9px; left: 12px; background: rgba(255,255,255,0.9); padding: 0 6px; font-size: 11px; font-weight: 600; color: var(--primary); border-radius: 4px; z-index: 1;">Từ
+                                        ngày</span>
+                                    <input type="date" id="filter-doc-date-from" class="form-control"
+                                        style="width: 100%; border-radius: 24px; border: 1px solid rgba(0,0,0,0.08); background: #f8fafc; height: 44px; padding-left: 15px;"
+                                        onchange="window.app.renderDocuments()">
+                                </div>
+                                <div style="width: 160px; position: relative;">
+                                    <span
+                                        style="position: absolute; top: -9px; left: 12px; background: rgba(255,255,255,0.9); padding: 0 6px; font-size: 11px; font-weight: 600; color: var(--primary); border-radius: 4px; z-index: 1;">Đến
+                                        ngày</span>
+                                    <input type="date" id="filter-doc-date-to" class="form-control"
+                                        style="width: 100%; border-radius: 24px; border: 1px solid rgba(0,0,0,0.08); background: #f8fafc; height: 44px; padding-left: 15px;"
+                                        onchange="window.app.renderDocuments()">
+                                </div>
+                            </div>
+
+                            <div class="table-container glass-card mt-15">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 12%;">Số hiệu</th>
+                                            <th style="width: 18%;">Cơ quan ban hành</th>
+                                            <th style="width: 25%;">Trích yếu</th>
+                                            <th style="width: 12%;">Liên kết</th>
+                                            <th style="width: 13%;">Người đăng</th>
+                                            <th style="width: 12%;">Thời gian</th>
+                                            <th class="text-center" style="width: 8%;">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="documents-table-body">
+                                        <!-- Danh sách tài liệu sẽ được render ở đây -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Audit Logs View -->
+                        <div id="section-audit-logs" class="section hidden">
+                            <div class="action-bar">
+                                <div style="display: flex; gap: 10px; margin-left: auto;">
+                                    <select id="audit-log-action-filter" class="form-select" onchange="window.app.loadAuditLogs(1)">
+                                        <option value="">-- Tất cả hành động --</option>
+                                        <option value="LOGIN">Đăng nhập (LOGIN)</option>
+                                        <option value="CREATE">Thêm mới (CREATE)</option>
+                                        <option value="UPDATE">Cập nhật (UPDATE)</option>
+                                        <option value="DELETE">Xóa (DELETE)</option>
+                                    </select>
+                                    <button class="btn-primary" onclick="window.app.loadAuditLogs(1)"><i class="fas fa-sync"></i> Tải lại</button>
+                                </div>
+                            </div>
+                            <div class="table-container glass-card mt-20">
+                                <table class="data-table" id="audit-logs-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Thời gian</th>
+                                            <th>Người dùng</th>
+                                            <th>Hành động</th>
+                                            <th>Mô tả</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="audit-logs-list">
+                                        <!-- Data injected via JS -->
+                                    </tbody>
+                                </table>
+                                <div class="pagination mt-20" id="audit-logs-pagination" style="display: flex; justify-content: flex-end; gap: 5px; padding: 10px;"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="report-modal" class="modal">
+            <div class="modal-content glass-modal"
+                style="max-width: 960px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 95vh; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.15);">
+                <!-- Header -->
+                <div
+                    style="background: var(--primary); padding: 25px 30px; color: white; display: flex; justify-content: space-between; align-items: center; position: relative;">
+                    <h2 id="report-modal-title"
+                        style="margin: 0; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; color: white;">
+                        <i class="fas fa-file-alt" style="opacity: 0.8;"></i> Tạo / Chỉnh sửa Báo Cáo
+                    </h2>
+                    <span class="close-modal"
+                        style="position: static; color: white; opacity: 0.8; font-size: 1.8rem; margin-top: -5px; transition: 0.3s;"
+                        onmouseover="this.style.opacity='1'; this.style.color='#ff6b6b'"
+                        onmouseout="this.style.opacity='0.8'; this.style.color='white'">&times;</span>
+                </div>
+
+                <!-- Body -->
+                <form id="report-form" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+                    <div style="padding: 30px; overflow-y: auto; flex: 1; background: #f8fafc;">
+                        <input type="hidden" id="report-id">
+
+                        <!-- Cycle Info -->
+                        <div class="form-group leader-only"
+                            style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; margin-bottom: 25px;">
+                            <label
+                                style="color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 8px;"><i
+                                    class="fas fa-calendar-check"></i> Chu kỳ báo cáo:</label>
+                            <select id="report-cycle" class="form-select" required
+                                style="background-color: #f1f5f9; border: none; height: 48px; border-radius: 10px; font-weight: 500;"></select>
+                        </div>
+
+                        <!-- 2-Column Grid for Main Contents -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                            <div class="form-group"
+                                style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; margin: 0;">
+                                <label id="label-report-agency-works"
+                                    style="color: #475569; font-weight: 600; display: flex; align-items: center; gap: 8px;"><i
+                                        class="fas fa-building text-primary"></i> I. Công tác chính của cơ quan:</label>
+                                <textarea id="report-agency-works" rows="5" placeholder="Nhập chi tiết nội dung..."
+                                    style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; resize: vertical;"></textarea>
+                            </div>
+                            <div class="form-group"
+                                style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; margin: 0;">
+                                <label id="label-report-dept-works"
+                                    style="color: #475569; font-weight: 600; display: flex; align-items: center; gap: 8px;"><i
+                                        class="fas fa-users text-primary"></i> II. Công tác chính của phòng/đơn vị:
+                                    <span class="text-danger">*</span></label>
+                                <textarea id="report-dept-works" rows="5" required
+                                    placeholder="Nhập chi tiết nội dung..."
+                                    style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; resize: vertical;"></textarea>
+                            </div>
+                            <div class="form-group"
+                                style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; margin: 0;">
+                                <label id="label-report-focus-works"
+                                    style="color: #475569; font-weight: 600; display: flex; align-items: center; gap: 8px;"><i
+                                        class="fas fa-bullseye text-primary"></i> III. Công tác trọng tâm tiếp theo:
+                                    <span class="text-danger">*</span></label>
+                                <textarea id="report-focus-works" rows="4" required
+                                    placeholder="Nhập chi tiết nội dung..."
+                                    style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; resize: vertical;"></textarea>
+                            </div>
+                            <div class="form-group"
+                                style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; margin: 0;">
+                                <label id="label-report-digital-works"
+                                    style="color: #475569; font-weight: 600; display: flex; align-items: center; gap: 8px;"><i
+                                        class="fas fa-laptop-code text-primary"></i> IV. Công tác chuyển đổi số:</label>
+                                <textarea id="report-digital-works" rows="4" placeholder="Nhập chi tiết nội dung..."
+                                    style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; resize: vertical;"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Custom Fields Container -->
+                        <div id="report-custom-fields-container" style="margin-top: 10px;"></div>
+
+                        <!-- Attachment & Feedback -->
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 25px;">
+                            <div class="form-group"
+                                style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); border: 1px dashed #cbd5e1; margin: 0;">
+                                <label
+                                    style="color: #475569; font-weight: 600; display: flex; align-items: center; gap: 8px;"><i
+                                        class="fas fa-paperclip text-info"></i> Tệp đính kèm (không bắt buộc):</label>
+                                <input type="file" id="report-attachment" class="form-control"
+                                    style="background: transparent; border: none; padding: 10px 0;"
+                                    accept=".pdf,.doc,.docx,.xls,.xlsx,.rar,.zip">
+                                <div id="current-attachment" class="mt-5 text-sm hidden"
+                                    style="background: #f0fdf4; padding: 10px; border-radius: 6px; border: 1px solid #bbf7d0;">
+                                    <i class="fas fa-check-circle text-success"></i> Đã tải lên: <a href="#"
+                                        id="attachment-link" target="_blank"
+                                        style="color: #166534; font-weight: 600; text-decoration: underline;"></a>
+                                </div>
+                            </div>
+
+                            <div id="feedback-section" class="form-group hidden"
+                                style="background: #fef2f2; padding: 20px; border-radius: 12px; border: 1px solid #fecaca; margin: 0;">
+                                <label class="text-danger"
+                                    style="font-weight: 700; display: flex; align-items: center; gap: 8px;"><i
+                                        class="fas fa-exclamation-triangle"></i> Phản hồi từ Văn phòng Sở:</label>
+                                <textarea id="report-feedback" rows="3" class="admin-editable"
+                                    style="background: white; border: 1px solid #fca5a5; border-radius: 8px; padding: 15px; resize: vertical;"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Actions -->
+                    <div class="form-actions"
+                        style="padding: 20px 30px; background: white; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end; gap: 15px; margin: 0;">
+                        <button type="button" class="btn-secondary" onclick="closeModal('report-modal')"
+                            style="padding: 12px 25px; border-radius: 10px; font-weight: 600;"><i
+                                class="fas fa-times"></i> Hủy / Đóng</button>
+
+                        <button type="button" id="btn-save-draft" class="btn-info leader-only"
+                            style="padding: 12px 25px; border-radius: 10px; font-weight: 600; background-color: #f1f5f9; color: #475569;"><i
+                                class="fas fa-save"></i> Lưu Nháp</button>
+                        <button type="submit" id="btn-submit-report" class="btn-primary leader-only"
+                            style="padding: 12px 25px; border-radius: 10px; font-weight: 600; box-shadow: 0 4px 14px rgba(34, 90, 160, 0.4);"><i
+                                class="fas fa-paper-plane"></i> Gửi Báo Cáo</button>
+
+                        <!-- Admin Actions -->
+                        <button type="button" id="btn-update-report" class="btn-warning admin-only hidden"
+                            style="padding: 12px 25px; border-radius: 10px; font-weight: 600;"><i
+                                class="fas fa-edit"></i> Lưu Điều Chỉnh</button>
+                        <button type="button" id="btn-approve-report" class="btn-success admin-only hidden"
+                            style="padding: 12px 25px; border-radius: 10px; font-weight: 600;"><i
+                                class="fas fa-check"></i> Phê Duyệt</button>
+                        <button type="button" id="btn-reject-report" class="btn-danger admin-only hidden"
+                            style="padding: 12px 25px; border-radius: 10px; font-weight: 600;"><i
+                                class="fas fa-ban"></i> Trả Lại</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Cycle Modal -->
+        <div id="cycle-modal" class="modal">
+            <div class="modal-content glass-modal">
+                <span class="close-modal">&times;</span>
+                <h2 id="cycle-modal-title">Tạo / Chỉnh sửa Chu Kỳ</h2>
+                <form id="cycle-form">
+                    <input type="hidden" id="cycle-id">
+                    <div class="form-group">
+                        <label>Tên chu kỳ:</label>
+                        <input type="text" id="cycle-name" class="form-control" required
+                            placeholder="Vd: Tuần 1 tháng 10">
+                    </div>
+                    <div class="form-group">
+                        <label>Từ ngày:</label>
+                        <input type="date" id="cycle-start" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Đến ngày:</label>
+                        <input type="date" id="cycle-end" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loại:</label>
+                        <input type="text" id="cycle-type" list="cycle-type-options" class="form-control" required
+                            placeholder="Nhập hoặc chọn loại...">
+                        <datalist id="cycle-type-options">
+                            <option value="Báo cáo tuần"></option>
+                            <option value="Báo cáo tháng"></option>
+                            <option value="Báo cáo quý"></option>
+                            <option value="Báo cáo năm"></option>
+                        </datalist>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('cycle-modal')">Hủy</button>
+                        <button type="submit" id="cycle-modal-submit" class="btn-primary">Tạo mới</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Department Modal -->
+        <div id="department-modal" class="modal">
+            <div class="modal-content glass-modal">
+                <span class="close-modal">&times;</span>
+                <h2>Tạo Phòng Ban Mới</h2>
+                <form id="department-form">
+                    <div class="form-group">
+                        <label>Tên phòng ban:</label>
+                        <input type="text" id="dept-name" class="form-control" required
+                            placeholder="Vd: Phòng Giáo dục Mầm non">
+                    </div>
+                    <div class="form-group">
+                        <label>Mã phòng ban:</label>
+                        <input type="text" id="dept-code" class="form-control" required placeholder="Vd: GDMN">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary"
+                            onclick="closeModal('department-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary">Tạo mới</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- User Modal -->
+        <div id="user-modal" class="modal">
+            <div class="modal-content glass-modal">
+                <span class="close-modal">&times;</span>
+                <h2>Quản lý Người Dùng</h2>
+                <form id="user-form">
+                    <input type="hidden" id="user-id">
+                    <div class="form-group">
+                        <label>Tên đăng nhập:</label>
+                        <input type="text" id="user-username" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu:</label>
+                        <input type="password" id="user-password" class="form-control"
+                            placeholder="Để trống nếu không đổi">
+                    </div>
+                    <div class="form-group">
+                        <label>Họ và tên:</label>
+                        <input type="text" id="user-form-fullname" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quyền:</label>
+                        <select id="user-form-role" class="form-select">
+                            <option value="LEADER">Lãnh đạo Phòng</option>
+                            <option value="ADMIN">Quản trị viên</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="user-dept-group">
+                        <label>Phòng ban:</label>
+                        <select id="user-department" class="form-select"></select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('user-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary">Lưu Người Dùng</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Director Modal -->
+        <div id="director-modal" class="modal">
+            <div class="modal-content glass-modal" style="max-width: 400px;">
+                <span class="close-modal">&times;</span>
+                <h2 id="director-modal-title">Thêm Người Chỉ Đạo</h2>
+                <form id="director-form">
+                    <input type="hidden" id="director-id">
+                    <div class="form-group">
+                        <label>Tên người chỉ đạo:</label>
+                        <input type="text" id="director-name" class="form-control" required
+                            placeholder="Nhập tên người chỉ đạo">
+                    </div>
+                    <div class="form-group">
+                        <label>Chức vụ / Ghi chú:</label>
+                        <input type="text" id="director-title" class="form-control"
+                            placeholder="Nhập chức vụ hoặc ghi chú">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('director-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Change Password Modal -->
+        <div id="change-password-modal" class="modal">
+            <div class="modal-content glass-modal" style="max-width: 450px;">
+                <span class="close-modal">&times;</span>
+                <h2>Đổi Mật Khẩu</h2>
+                <form id="change-password-form">
+                    <div class="form-group">
+                        <label>Mật khẩu hiện tại:</label>
+                        <input type="password" id="cp-old-password" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mật khẩu mới:</label>
+                        <input type="password" id="cp-new-password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label>Xác nhận mật khẩu mới:</label>
+                        <input type="password" id="cp-confirm-password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary"
+                            onclick="closeModal('change-password-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary">Đổi Mật Khẩu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Task Modal -->
+        <div id="task-modal" class="modal">
+            <div class="modal-content glass-modal" style="max-width: 1200px; max-height: 90vh; overflow-y: auto;">
+                <span class="close-modal">&times;</span>
+                <h2 id="task-modal-title">Cập nhật Nhiệm vụ</h2>
+                <form id="task-form">
+                    <input type="hidden" id="task-id">
+
+                    <!-- Basic Fields (Rendered by JS based on task type) -->
+                    <div id="task-standard-fields" class="grid-2" style="gap: 15px;"></div>
+
+                    <!-- Dynamic Fields -->
+                    <h3 class="mt-20 text-primary"
+                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">Thông tin bổ sung
+                    </h3>
+                    <div id="task-dynamic-fields" class="grid-2" style="gap: 15px; margin-top: 15px;"></div>
+
+                    <div class="form-actions mt-20">
+                        <button type="button" class="btn-secondary" onclick="closeModal('task-modal')">Hủy</button>
+                        <button type="submit" id="btn-save-task" class="btn-primary">Lưu Nhiệm Vụ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- View Task Modal -->
+        <div id="view-task-modal" class="modal">
+            <div class="modal-content glass-modal"
+                style="max-width: 800px; max-height: 90vh; overflow-y: auto; padding: 30px;">
+                <span class="close-modal" onclick="closeModal('view-task-modal')">&times;</span>
+                <h2
+                    style="color: var(--primary); margin-bottom: 20px; border-bottom: 2px solid var(--primary); padding-bottom: 10px;">
+                    <i class="fas fa-tasks"></i> Thông tin Nhiệm vụ
+                </h2>
+                <div id="view-task-content"
+                    style="display: grid; grid-template-columns: 1fr; gap: 15px; font-size: 1.05rem; line-height: 1.5;">
+                    <!-- Content will be injected by JS -->
+                </div>
+                <div id="view-task-actions" class="form-actions mt-20"
+                    style="border-top: 1px solid var(--border-color); padding-top: 15px; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn-secondary" onclick="closeModal('view-task-modal')">Đóng</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Custom Field Modal -->
+        <div id="report-cf-modal" class="modal">
+            <div class="modal-content glass-modal">
+                <span class="close-modal">&times;</span>
+                <h2>Cấu hình Trường Động Báo Cáo</h2>
+                <form id="report-cf-form">
+                    <input type="hidden" id="rcf-id">
+                    <div class="form-group">
+                        <label>Loại Báo cáo Áp dụng:</label>
+                        <select id="rcf-report-type" class="form-select" required>
+                            <option value="WEEK">Báo cáo theo Tuần</option>
+                            <option value="MONTH">Báo cáo theo Tháng</option>
+                            <option value="QUARTER">Báo cáo theo Quý</option>
+                            <option value="YEAR">Báo cáo theo Năm</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tên định danh (Không dấu, viết liền):</label>
+                        <input type="text" id="rcf-name" class="form-control" required placeholder="vd: ghi_chu"
+                            pattern="[a-zA-Z0-9_]+">
+                    </div>
+                    <div class="form-group">
+                        <label>Tên hiển thị (Label):</label>
+                        <input type="text" id="rcf-label" class="form-control" required placeholder="vd: Ghi chú">
+                    </div>
+                    <div class="form-group">
+                        <label>Kiểu dữ liệu:</label>
+                        <select id="rcf-type" class="form-select" required>
+                            <option value="text">Văn bản (Text)</option>
+                            <option value="number">Số (Number)</option>
+                            <option value="date">Ngày tháng (Date)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="rcf-required"> <label for="rcf-required" style="margin: 0;">Bắt buộc
+                            nhập</label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary" onclick="closeModal('report-cf-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary">Lưu</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Custom Field Modal -->
+        <div id="custom-field-modal" class="modal">
+            <div class="modal-content glass-modal">
+                <span class="close-modal">&times;</span>
+                <h2>Cấu hình Trường Động</h2>
+                <form id="custom-field-form">
+                    <input type="hidden" id="cf-id">
+                    <div class="form-group">
+                        <label>Loại Nhiệm vụ áp dụng:</label>
+                        <select id="cf-task-type" class="form-select" required>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tên định danh (Không dấu, viết liền):</label>
+                        <input type="text" id="cf-name" class="form-control" required placeholder="vd: ghi_chu_them"
+                            pattern="[a-zA-Z0-9_]+">
+                    </div>
+                    <div class="form-group">
+                        <label>Tên hiển thị (Label):</label>
+                        <input type="text" id="cf-label" class="form-control" required placeholder="vd: Ghi chú thêm">
+                    </div>
+                    <div class="form-group">
+                        <label>Kiểu dữ liệu:</label>
+                        <select id="cf-type" class="form-select" required>
+                            <option value="text">Văn bản (Text)</option>
+                            <option value="number">Số (Number)</option>
+                            <option value="date">Ngày tháng (Date)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="cf-required"> <label for="cf-required" style="margin: 0;">Bắt buộc
+                            nhập</label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary"
+                            onclick="closeModal('custom-field-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary">Lưu Cấu Hình</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Import Task Modal -->
+        <div id="import-task-modal" class="modal">
+            <div class="modal-content glass-modal">
+                <span class="close-modal">&times;</span>
+                <h2>Import Nhiệm vụ từ Excel</h2>
+                <form id="import-task-form">
+                    <div class="form-group">
+                        <label>Chọn file Excel (.xlsx):</label>
+                        <input type="file" id="import-file" class="form-control" accept=".xlsx" required>
+                    </div>
+                    <p class="text-sm opacity-80 mb-10">Lưu ý: Bạn nên xuất Excel mẫu trước, sau đó điền dữ liệu và
+                        import vào hệ thống.</p>
+                    <div class="form-actions">
+                        <button type="button" class="btn-secondary"
+                            onclick="closeModal('import-task-modal')">Hủy</button>
+                        <button type="submit" class="btn-primary"><i class="fas fa-upload"></i> Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+
+    </div>
+
+    <!-- Document Modal -->
+    <div id="document-modal" class="modal">
+        <div class="modal-content glass-modal" style="max-width: 600px;">
+            <span class="close-modal"
+                onclick="document.getElementById('document-modal').classList.remove('active');">&times;</span>
+            <h2 id="document-modal-title">Tải lên Tài liệu mới</h2>
+            <form id="document-form">
+                <input type="hidden" id="doc-id">
+
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Số hiệu văn bản:</label>
+                        <input type="text" id="doc-number" class="form-control" placeholder="VD: 123/QĐ-UBND">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Cơ quan ban hành:</label>
+                        <input type="text" id="doc-agency" class="form-control" placeholder="VD: UBND Tỉnh">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Trích yếu nội dung:</label>
+                    <textarea id="doc-excerpt" class="form-control" rows="3"
+                        placeholder="Nhập trích yếu văn bản..."></textarea>
+                </div>
+
+                <!-- Tải file trực tiếp -->
+                <div class="form-group" id="doc-file-group">
+                    <label><i class="fas fa-file-upload" style="margin-right:6px; color: var(--primary);"></i>Tải lên file tài liệu:</label>
+                    <div style="border: 2px dashed rgba(34,90,160,0.25); border-radius: 10px; padding: 16px; text-align: center; background: rgba(34,90,160,0.03); cursor: pointer; transition: all 0.3s;"
+                         onclick="document.getElementById('doc-file').click()"
+                         ondragover="event.preventDefault(); this.style.borderColor='var(--primary)'; this.style.background='rgba(34,90,160,0.08)'"
+                         ondragleave="this.style.borderColor='rgba(34,90,160,0.25)'; this.style.background='rgba(34,90,160,0.03)'"
+                         ondrop="event.preventDefault(); this.style.borderColor='rgba(34,90,160,0.25)'; this.style.background='rgba(34,90,160,0.03)'; document.getElementById('doc-file').files = event.dataTransfer.files; document.getElementById('doc-file-name').innerText = event.dataTransfer.files[0]?.name || 'Chưa chọn file';">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 28px; color: var(--primary); opacity: 0.6; margin-bottom: 8px; display: block;"></i>
+                        <span id="doc-file-name" style="font-size: 0.9em; color: var(--text-light);">Kéo thả hoặc nhấn để chọn file</span>
+                        <div style="font-size: 0.78em; color: var(--text-light); margin-top: 4px;">PDF, Word, Excel, ảnh – tối đa 10MB</div>
+                    </div>
+                    <input type="file" id="doc-file" style="display:none;"
+                           accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.zip"
+                           onchange="document.getElementById('doc-file-name').innerText = this.files[0]?.name || 'Chưa chọn file';">
+                </div>
+
+                <!-- Hoặc dùng link ngoài -->
+                <div style="display: flex; align-items: center; gap: 10px; margin: 8px 0;">
+                    <hr style="flex:1; border: none; border-top: 1px solid rgba(0,0,0,0.1);">
+                    <span style="font-size: 0.82em; color: var(--text-light); white-space: nowrap; padding: 0 4px;">hoặc nhập link ngoài</span>
+                    <hr style="flex:1; border: none; border-top: 1px solid rgba(0,0,0,0.1);">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-link" style="margin-right:6px; color: var(--info);"></i>Link xem tài liệu:</label>
+                    <input type="text" id="doc-external-link" class="form-control" placeholder="https://drive.google.com/...">
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary"
+                        onclick="document.getElementById('document-modal').classList.remove('active');">Hủy</button>
+                    <button type="submit" id="document-modal-submit" class="btn-primary"><i class="fas fa-upload"></i>
+                        Tải lên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Document Preview Modal -->
+    <div id="document-preview-modal" class="modal">
+        <div class="modal-content glass-modal"
+            style="max-width: 90%; height: 90vh; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0;" id="document-preview-title">Xem trước văn bản</h2>
+                <span class="close-modal" style="position: static;"
+                    onclick="document.getElementById('document-preview-modal').classList.remove('active');">&times;</span>
+            </div>
+            <div style="flex: 1; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;">
+                <iframe id="document-preview-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Category Modal -->
+    <div id="task-category-modal" class="modal">
+        <div class="modal-content glass-modal">
+            <span class="close-modal">&times;</span>
+            <h2 id="task-category-modal-title">Tạo Loại Nhiệm vụ Mới</h2>
+            <form id="task-category-form">
+                <input type="hidden" id="tc-id">
+                <div class="form-group">
+                    <label>Tên Loại Nhiệm vụ:</label>
+                    <input type="text" id="tc-name" class="form-control" required
+                        placeholder="VD: Nhiệm vụ Ban Tôn giáo">
+                </div>
+                <div style="text-align: right; margin-top: 20px;">
+                    <button type="submit" class="btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- Task Deadline Notification Modal -->
+    <div id="deadline-notification-modal" class="modal">
+        <div class="modal-content glass-modal" style="max-width: 700px;">
+            <span class="close-modal"
+                onclick="document.getElementById('deadline-notification-modal').classList.remove('active');">&times;</span>
+            <h2 style="color: var(--danger); margin-bottom: 15px;"><i class="fas fa-bell"></i> Cảnh báo Nhiệm vụ Gần đến
+                hạn & Quá hạn</h2>
+            <p style="margin-bottom: 15px; font-size: 0.95rem;">Dưới đây là danh sách các nhiệm vụ chưa hoàn thành và
+                sắp đến hạn trong vòng 3 ngày tới (hoặc đã quá hạn):</p>
+            <div id="deadline-tasks-list" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+                <!-- Tasks will be rendered here -->
+            </div>
+            <div style="text-align: right;">
+                <button type="button" class="btn-secondary"
+                    onclick="document.getElementById('deadline-notification-modal').classList.remove('active');">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chat Widget -->
+    <div id="ai-chat-widget">
+        <!-- Nút Trợ lý AI đã được chuyển vào giao diện Trợ lý tổng hợp nhiệm vụ -->
+        <div id="ai-chat-window" class="hidden glass-card">
+            <div class="ai-chat-header">
+                <h3 id="ai-chat-title"><i class="fas fa-sparkles"></i> Trợ lý AI</h3>
+                <span class="close-chat" onclick="window.app.toggleAIChat()">&times;</span>
+            </div>
+            <div id="ai-chat-messages" class="ai-chat-messages">
+                <div class="ai-message system-msg" id="ai-greeting-msg">Xin chào! Tôi là Trợ lý AI của hệ thống Quản lý
+                    Báo cáo. Bạn cần hỏi gì về số liệu, tiến độ báo cáo?</div>
+            </div>
+            <div class="ai-chat-input-area">
+                <input type="text" id="ai-chat-input" placeholder="Hỏi gì đó về báo cáo..."
+                    onkeypress="if(event.key === 'Enter') window.app.sendAIChat()">
+                <button id="ai-chat-send" class="btn-primary" onclick="window.app.sendAIChat()"><i
+                        class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr@latest/dist/plugins/monthSelect/index.js"></script>
+    <script src="/js/api.js?v=5"></script>
+    <script src="/js/app.js?v=16"></script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.3
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.1
+PyJWT==2.10.1
+openpyxl==3.1.5
+fpdf2==2.8.2
+apscheduler==3.10.4
+python-multipart==0.0.20
+python-dotenv==1.1.0
+google-genai==1.18.0
+slowapi==0.1.9
+python-docx==1.1.2

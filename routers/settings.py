@@ -1,0 +1,120 @@
+import logging
+import os
+import re
+import datetime
+import zipfile
+from io import BytesIO
+from typing import Any, Dict
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse, FileResponse
+from pydantic import BaseModel, validator
+
+from data.db import read_data, write_data
+from middlewares.auth import verify_token, RequireRole
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/settings", tags=["settings"])
+
+
+class SettingsUpdate(BaseModel):
+    reportLabels: Dict[str, Any]
+
+    @validator('reportLabels')
+    def labels_not_empty(cls, v):
+        for key, val in v.items():
+            if isinstance(val, str) and not val.strip():
+                raise ValueError(f"Nhãn '{key}' không được để trống.")
+        return v
+
+@router.get("/")
+def get_settings(user: dict = Depends(verify_token)):
+    settings = read_data('settings')
+    if not settings or 'reportLabels' not in settings:
+        return {
+            "reportLabels": {
+                "mainAgencyWorks": "I. Công tác chính của cơ quan",
+                "mainDepartmentWorks": "II. Công tác chính của các phòng ban",
+                "focusWorksThisWeek": "III. Công tác trọng tâm tuần này",
+                "digitalTransformationWorks": "IV. Công tác chuyển đổi số"
+            }
+        }
+    return settings
+
+
+@router.put("/")
+def update_settings(req: SettingsUpdate, user: dict = Depends(RequireRole(['ADMIN']))):
+    settings = read_data('settings')
+    if not settings:
+        settings = {"reportLabels": {}}
+        
+    settings['reportLabels'].update(req.reportLabels)
+    write_data('settings', settings)
+    return settings
+
+@router.get("/backup")
+def backup_data(user: dict = Depends(RequireRole(['ADMIN']))):
+    """Tạo và tải xuống bản sao lưu dữ liệu (chỉ database/ và uploads/)."""
+    memory_file = BytesIO()
+    with zipfile.ZipFile(memory_file, 'w', zipfile.ZIP_DEFLATED) as zf:
+        base_dir = os.path.dirname(os.path.dirname(__file__))
+        # Chỉ backup dữ liệu người dùng – không backup source code
+        for folder_name in ['database', 'uploads']:
+            folder_path = os.path.join(base_dir, folder_name)
+            if os.path.exists(folder_path):
+                for root, dirs, files in os.walk(folder_path):
+                    for file in files:
+                        file_path = os.path.join(root, file)
+                        arcname = os.path.relpath(file_path, base_dir)
+                        zf.write(file_path, arcname)
+
+    memory_file.seek(0)
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+    filename = f"backup_{timestamp}.zip"
+
+    return StreamingResponse(
+        memory_file,
+        media_type="application/zip",
+        headers={"Content-Disposition": f"attachment; filename={filename}"}
+    )
+
+
+@router.get("/auto-backups")
+def list_auto_backups(user: dict = Depends(RequireRole(['ADMIN']))):
+    backup_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'backups')
+    if not os.path.exists(backup_dir):
+        return []
+
+    files = []
+    for f in os.listdir(backup_dir):
+        if f.startswith('auto_backup_') and f.endswith('.zip'):
+            file_path = os.path.join(backup_dir, f)
+            stats = os.stat(file_path)
+            files.append({
+                "name": f,
+                "size": stats.st_size,
+                # st_mtime: cross-platform (Linux/macOS/Windows)
+                "createdAt": datetime.datetime.fromtimestamp(stats.st_mtime).isoformat()
+            })
+
+    files.sort(key=lambda x: x['createdAt'], reverse=True)
+    return files
+
+@router.get("/auto-backups/download/{filename}")
+def download_auto_backup(filename: str, user: dict = Depends(RequireRole(['ADMIN']))):
+    # Whitelist pattern: chỉ cho phép đúng tên file auto backup
+    if not re.match(r"^auto_backup_[0-9T_-]+\.zip$", filename):
+        raise HTTPException(status_code=400, detail="Tên file không hợp lệ")
+
+    backup_dir = os.path.abspath(os.path.join(os.path.dirname(os.path.dirname(__file__)), 'backups'))
+    file_path = os.path.abspath(os.path.join(backup_dir, filename))
+
+    # Kiểm tra path traversal
+    if not file_path.startswith(backup_dir):
+        raise HTTPException(status_code=400, detail="Đường dẫn không hợp lệ")
+
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Không tìm thấy file sao lưu")
+
+    return FileResponse(file_path, filename=filename)
