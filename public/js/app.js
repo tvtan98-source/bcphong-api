@@ -35,10 +35,10 @@ class App {
     }
 
     initMonthPickers() {
-        if (typeof flatpickr !== 'undefined') {
-            flatpickr(".month-picker", {
+        if (typeof flatpickr !== 'undefined' && typeof monthSelectPlugin !== 'undefined') {
+            flatpickr(".month-picker:not(.flatpickr-input)", {
                 plugins: [
-                    new monthSelectPlugin({
+                    monthSelectPlugin({
                         shorthand: true, 
                         dateFormat: "Y-m",
                         altFormat: "m/Y",
@@ -1239,7 +1239,7 @@ class App {
         });
     }
 
-    async executeTaskSynthesize() {
+    async executeTaskSynthesize(format) {
         const month = document.getElementById('synthesize-task-month').value;
         const week = document.getElementById('synthesize-task-week').value;
         let startDate = document.getElementById('synthesize-task-start-date').value;
@@ -1288,6 +1288,9 @@ class App {
             const checkedCats = Array.from(document.querySelectorAll('.cat-checkbox:checked')).map(cb => cb.value);
             if (checkedCats.length > 0) {
                 query += (query ? '&' : '?') + 'categories=' + checkedCats.join(',');
+            }
+            if (format) {
+                query += (query ? '&' : '?') + 'format=' + format;
             }
 
             const res = await fetch(`/api/tasks/synthesize${query}`, {
@@ -2293,6 +2296,26 @@ class App {
             const res = await window.API.tasks.getAll(params);
             this.tasks = res.data;
             this.currentPage = 1; // Reset to page 1 on new load
+            
+            // Populate TBKL dropdown if type === 3
+            if (parseInt(type) === 3) {
+                const tbklSelect = document.getElementById('filter-task-tbkl');
+                if (tbklSelect) {
+                    const uniqueTBKL = [...new Set(this.tasks.map(t => t.thong_bao_ket_luan).filter(Boolean))].sort();
+                    const currentValue = tbklSelect.value;
+                    let optionsHTML = '<option value="">-- Tất cả Thông báo KL --</option>';
+                    uniqueTBKL.forEach(tbkl => {
+                        optionsHTML += `<option value="${tbkl}">${tbkl}</option>`;
+                    });
+                    tbklSelect.innerHTML = optionsHTML;
+                    if (uniqueTBKL.includes(currentValue)) {
+                        tbklSelect.value = currentValue;
+                    } else {
+                        tbklSelect.value = "";
+                    }
+                }
+            }
+            
             this.renderTasksTable();
         } catch (e) { console.error(e); }
     }
@@ -2302,6 +2325,11 @@ class App {
         const thead = document.getElementById('tasks-thead');
         const tbody = document.getElementById('tasks-tbody');
         if (!thead || !tbody) return;
+        
+        const tbklContainer = document.getElementById('filter-tbkl-container');
+        if (tbklContainer) {
+            tbklContainer.style.display = (type === 3) ? 'flex' : 'none';
+        }
         
         const activeCustomFields = this.customFields.filter(f => f.taskType === type);
         
@@ -2315,7 +2343,7 @@ class App {
         } else if (type === 2) {
             headersHTML += `<th>Tháng thực hiện</th><th>Nội dung</th><th>Phòng chủ trì</th><th>Tiến độ</th><th>Kết quả</th>`;
         } else if (type === 3) {
-            headersHTML += `<th>Tháng thực hiện</th><th>Thông báo KL</th><th>Phòng chủ trì</th><th>Thời hạn</th><th>Tiến độ</th>`;
+            headersHTML += `<th>Tháng thực hiện</th><th>Nội dung thực hiện</th><th>Phòng chủ trì</th><th>Thời hạn</th><th>Tiến độ</th>`;
         } else {
             headersHTML += `<th>Tháng thực hiện</th><th>Nội dung nhiệm vụ</th><th>Phòng chủ trì</th><th>Tiến độ</th>`;
         }
@@ -2337,11 +2365,13 @@ class App {
         const directorId = document.getElementById('filter-task-director')?.value;
         const progress = document.getElementById('filter-task-progress')?.value;
         const search = document.getElementById('filter-task-search')?.value?.toLowerCase();
+        const tbkl = document.getElementById('filter-task-tbkl')?.value;
 
         if (month) filteredTasks = filteredTasks.filter(t => t.thang_thuc_hien === month);
         if (deptId) filteredTasks = filteredTasks.filter(t => t.phong_chu_tri_id === deptId);
         if (directorId) filteredTasks = filteredTasks.filter(t => t.nguoi_chi_dao === directorId);
         if (progress) filteredTasks = filteredTasks.filter(t => String(t.tien_do_thuc_hien) === progress);
+        if (tbkl) filteredTasks = filteredTasks.filter(t => t.thong_bao_ket_luan === tbkl);
         if (search) {
             filteredTasks = filteredTasks.filter(t => 
                 (t.trich_yeu && t.trich_yeu.toLowerCase().includes(search)) ||
@@ -2406,7 +2436,7 @@ class App {
             } else if (type === 2) {
                 trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.noi_dung || ''}</td><td>${dept ? dept.name : ''}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td><td>${t.ket_qua_thuc_hien || ''}</td>`;
             } else if (type === 3) {
-                trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.thong_bao_ket_luan || ''}</td><td>${dept ? dept.name : ''}</td><td>${formatDateWithRemaining(t.thoi_han_yeu_cau, t.tien_do_thuc_hien)}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>`;
+                trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.noi_dung || ''}</td><td>${dept ? dept.name : ''}</td><td>${formatDateWithRemaining(t.thoi_han_yeu_cau, t.tien_do_thuc_hien)}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>`;
             } else {
                 trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.noi_dung || ''}</td><td>${dept ? dept.name : ''}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>`;
             }

@@ -650,6 +650,12 @@
                                         <option value="4">Hoàn thành - Trễ hạn</option>
                                     </select>
                                 </div>
+                                <div class="modern-select" id="filter-tbkl-container" style="display: none;">
+                                    <i class="fas fa-file-signature"></i>
+                                    <select id="filter-task-tbkl" class="form-select" onchange="window.app.currentPage = 1; window.app.renderTasksTable()">
+                                        <option value="">-- Tất cả Thông báo KL --</option>
+                                    </select>
+                                </div>
                                 <div class="modern-select no-arrow"
                                     style="flex: 1; display: flex; align-items: center; background: var(--glass-bg); border-radius: 8px; border: 1px solid var(--border-color); padding: 0 10px; min-width: 250px;">
                                     <i class="fas fa-search"
@@ -737,6 +743,7 @@
 
                                     <button class="btn-warning" onclick="window.app.executeTaskSynthesize()"><i
                                             class="fas fa-bolt"></i> Bắt đầu Tổng hợp</button>
+                                    <button class="btn-success" onclick="window.app.executeTaskSynthesize('nd30')" style="margin-left: 10px;"><i class="fas fa-file-signature"></i> Tạo Báo cáo NĐ 30/2020</button>
                                 </div>
                             </div>
 

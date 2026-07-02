@@ -111,7 +111,7 @@ Lưu ý quan trọng:
         return {"response": response.text}
     except Exception as e:
         logger.error("[AI] ai_chat error for user %s: %s", user.get('id'), e, exc_info=True)
-        raise HTTPException(status_code=500, detail="Lỗi kết nối AI. Vui lòng thử lại sau.")
+        raise HTTPException(status_code=500, detail=f"Lỗi kết nối AI. Chi tiết: {str(e)}")
 
 
 @router.post("/chat-report")
@@ -191,4 +191,4 @@ Lưu ý quan trọng:
         return {"response": response.text}
     except Exception as e:
         logger.error("[AI] ai_chat_report error for user %s: %s", user.get('id'), e, exc_info=True)
-        raise HTTPException(status_code=500, detail="Lỗi kết nối AI. Vui lòng thử lại sau.")
+        raise HTTPException(status_code=500, detail=f"Lỗi kết nối AI. Chi tiết: {str(e)}")

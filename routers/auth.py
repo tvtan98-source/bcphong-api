@@ -20,7 +20,7 @@ _TOKEN_EXPIRE_HOURS = int(os.environ.get("TOKEN_EXPIRE_HOURS", 24))
 # Đọc cấu hình cookie secure từ env — bật khi deploy HTTPS
 _COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "false").lower() == "true"
 
-# Rate limiter riêng cho auth (5 lần/5 phút/IP)
+# Rate limiter riêng cho auth (10 lần/2 phút/IP)
 _limiter = Limiter(key_func=get_remote_address)
 
 
@@ -54,10 +54,10 @@ class ChangePasswordRequest(BaseModel):
 
 
 @router.post("/login")
-@_limiter.limit("5/5minute")
+@_limiter.limit("10/2minute")
 def login(request: Request, req: LoginRequest, response: Response):
     """
-    Đăng nhập. Giới hạn 5 lần thất bại mỗi 5 phút/IP để ngăn brute-force.
+    Đăng nhập. Giới hạn 10 lần thất bại mỗi 2 phút/IP để ngăn brute-force.
     Cookie JWT được set HttpOnly + SameSite=Strict (+ Secure khi HTTPS).
     """
     users = read_data('users')

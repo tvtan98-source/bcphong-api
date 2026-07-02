@@ -447,10 +447,14 @@ def synthesize_tasks(
     endDate: Optional[str] = None,
     departments: Optional[str] = None,
     categories: Optional[str] = None,
+    format: Optional[str] = None,
     user: dict = Depends(RequireRole(['ADMIN']))
 ):
     tasks = read_data('tasks')
     allDepartments = read_data('departments')
+    allTaskCategories = read_data('task_categories')
+    allCustomFields = read_data('custom_fields')
+    allDirectors = read_data('directors')
 
     if startDate and endDate:
         try:
@@ -491,9 +495,32 @@ def synthesize_tasks(
         '4': {'label': 'Hoàn thành - Trễ hạn', 'icon': '🟠', 'color': '#f39c12'}
     }
 
-    html = """<div id="synthesized-content" style="font-family: 'Times New Roman', Times, serif; font-size: 14pt; line-height: 1.5; color: #000;">
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: none;">
+    if format == 'nd30':
+        header_html = """        <tr>
+            <td style="width: 40%; text-align: center; vertical-align: top; border: none;">
+                <span style="font-size: 13pt;">ỦY BAN NHÂN DÂN</span><br>
+                <span style="font-size: 13pt;">THÀNH PHỐ HỒ CHÍ MINH</span><br>
+                <strong style="font-size: 13pt;">SỞ GIÁO DỤC VÀ ĐÀO TẠO</strong><br>
+                <hr width="120" align="center" style="width: 120px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">
+            </td>
+            <td style="width: 60%; text-align: center; vertical-align: top; border: none;">
+                <strong style="font-size: 13pt;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
+                <strong style="font-size: 14pt;">Độc lập - Tự do - Hạnh phúc</strong><br>
+                <hr width="200" align="center" style="width: 200px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">
+            </td>
+        </tr>
         <tr>
+            <td style="text-align: center; vertical-align: top; border: none;">
+                <br>
+                Số: ....../BC-SGDĐT
+            </td>
+            <td style="text-align: center; vertical-align: top; border: none;">
+                <br>
+                <i style="font-size: 14pt;">Thành phố Hồ Chí Minh, ngày .... tháng .... năm 202...</i>
+            </td>
+        </tr>"""
+    else:
+        header_html = """        <tr>
             <td style="width: 40%; text-align: center; vertical-align: top; border: none;">
                 <span style="font-size: 13pt;">CƠ QUAN CHỦ QUẢN</span><br>
                 <strong style="font-size: 13pt;">TÊN CƠ QUAN ĐƠN VỊ</strong><br>
@@ -514,7 +541,11 @@ def synthesize_tasks(
                 <br>
                 <i style="font-size: 14pt;">........, ngày .... tháng .... năm 202...</i>
             </td>
-        </tr>
+        </tr>"""
+
+    html = f"""<div id="synthesized-content" style="font-family: 'Times New Roman', Times, serif; font-size: 14pt; line-height: 1.5; color: #000;">
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; border: none;">
+{header_html}
     </table>"""
     timeTitle = ''
     if startDate and endDate:
@@ -606,28 +637,226 @@ def synthesize_tasks(
         try: return datetime.fromisoformat(d.replace('Z', '+00:00')).strftime('%d/%m/%Y')
         except: return str(d)
 
-    for deptGroup in tasksByDept.values():
-        if len(deptGroup['tasks']) == 0: continue
-        
-        html += f'<h3 style="color: #2b579a; border-bottom: 2px solid #2b579a; padding-bottom: 5px; margin-top: 30px;">[{deptGroup["name"]}]</h3>'
-        
-        tasksByProgress = {'1': [], '2': [], '3': [], '4': []}
-        for t in deptGroup['tasks']:
-            p = str(t.get('tien_do_thuc_hien', '1'))
-            if p in tasksByProgress: tasksByProgress[p].append(t)
-            
-        for p in progressOrder:
-            if len(tasksByProgress[p]) > 0:
-                pInfo = progressLabels[p]
-                html += f'<h4 style="margin-top: 15px; margin-bottom: 10px; color: {pInfo["color"]};">{pInfo["icon"]} Nhóm: {pInfo["label"]} ({len(tasksByProgress[p])})</h4>'
-                html += '<ul style="padding-left: 20px;">'
+    if format == 'nd30':
+        cat_dict = {str(c['id']): c['name'] for c in allTaskCategories}
+        for t in tasks:
+            ttype = str(t.get('taskType', '1'))
+            if ttype not in cat_dict:
+                cat_dict[ttype] = f'Loại nhiệm vụ {ttype}'
+
+        for ttype, catName in cat_dict.items():
+            tasks_of_type = [t for t in tasks if str(t.get('taskType', '1')) == ttype]
+            if not tasks_of_type:
+                continue
                 
-                for t in tasksByProgress[p]:
-                    title = t.get('trich_yeu') or t.get('noi_dung') or 'Không có tiêu đề'
-                    detail = t.get('noi_dung_chi_dao') or ''
-                    deadline = f"Hạn: {format_d2(t.get('thoi_han_hoan_thanh'))}" if t.get('thoi_han_hoan_thanh') else 'Không có hạn'
-                    html += f'<li style="margin-bottom: 8px;"><b>{title}</b>{" - " + detail if detail else ""} <i>({deadline})</i></li>'
-                html += '</ul>'
+            tasksByDeptForType = {d['id']: {'name': d['name'], 'tasks': []} for d in allDepartments}
+            tasksByDeptForType['unknown'] = {'name': 'Chưa phân công', 'tasks': []}
+            
+            for t in tasks_of_type:
+                deptId = t.get('phong_chu_tri_id') or 'unknown'
+                if deptId in tasksByDeptForType:
+                    tasksByDeptForType[deptId]['tasks'].append(t)
+                else:
+                    tasksByDeptForType['unknown']['tasks'].append(t)
+
+            html += f'<h4 style="color: #2c3e50; margin-top: 20px; margin-bottom: 10px; font-weight: bold; text-decoration: underline;">{catName}</h4>'
+            
+            if ttype == '3':
+                html += '''
+                <table border="1" style="width: 100%; border-collapse: collapse; font-size: 13pt; margin-bottom: 20px; border: 1px solid black;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 4%;">STT</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Tháng thực hiện</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 18%;">Nội dung</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 15%;">Thông báo kết luận</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Người chỉ đạo</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Thời hạn yêu cầu</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Phòng chủ trì</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Tiến độ thực hiện</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 8%;">Số VB đã tham mưu</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                '''
+            else:
+                html += '''
+                <table border="1" style="width: 100%; border-collapse: collapse; font-size: 13pt; margin-bottom: 20px; border: 1px solid black;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 4%;">STT</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 8%;">Số phát hành</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 15%;">Trích yếu</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 20%;">Nội dung chỉ đạo</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Người chỉ đạo</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 8%;">Hạn hoàn thành</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 15%;">Kết quả thực hiện</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Tiến độ</th>
+                            <th style="padding: 8px; text-align: center; border: 1px solid black; width: 10%;">Ghi chú</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                '''
+
+            stt_dept = 0
+            for deptId, deptGroup in tasksByDeptForType.items():
+                if len(deptGroup['tasks']) == 0: continue
+                
+                stt_dept += 1
+                if ttype == '3':
+                    html += f'''
+                        <tr style="font-weight: bold;">
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{stt_dept}</td>
+                            <td colspan="9" style="padding: 8px; border: 1px solid black;">{deptGroup["name"]}</td>
+                        </tr>
+                    '''
+                else:
+                    html += f'''
+                        <tr style="font-weight: bold;">
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{stt_dept}</td>
+                            <td colspan="8" style="padding: 8px; border: 1px solid black;">{deptGroup["name"]}</td>
+                        </tr>
+                    '''
+                
+                stt_task = 0
+                for t in deptGroup['tasks']:
+                    stt_task += 1
+                    
+                    so_phat_hanh = t.get('so_phat_hanh') or ''
+                    trich_yeu = t.get('trich_yeu') or ''
+                    noidung = t.get('noi_dung_chi_dao') or t.get('noi_dung') or ''
+                    nguoi_id = t.get('nguoi_chi_dao') or ''
+                    nguoi = nguoi_id
+                    if nguoi_id:
+                        director = next((d for d in allDirectors if d['id'] == nguoi_id), None)
+                        if director:
+                            nguoi = director['name']
+                            
+                    nguoi_theo_doi_id = t.get('nguoi_theo_doi') or ''
+                    nguoi_theo_doi = nguoi_theo_doi_id
+                    if nguoi_theo_doi_id:
+                        director = next((d for d in allDirectors if d['id'] == nguoi_theo_doi_id), None)
+                        if director:
+                            nguoi_theo_doi = director['name']
+                            
+                    if nguoi_theo_doi:
+                        nguoi += f"<br><b>Theo dõi:</b> {nguoi_theo_doi}" if nguoi else f"<b>Theo dõi:</b> {nguoi_theo_doi}"
+                        
+                    if ttype == '3':
+                        han = format_d2(t.get('thoi_han_yeu_cau')) if t.get('thoi_han_yeu_cau') else ''
+                    else:
+                        han = format_d2(t.get('thoi_han_hoan_thanh')) if t.get('thoi_han_hoan_thanh') else ''
+                    p = str(t.get('tien_do_thuc_hien', '1'))
+                    tiendo = progressLabels.get(p, {}).get('label', '')
+                    
+                    ghichu = t.get('ghi_chu') or t.get('ly_do_qua_han') or ''
+                    khokhan = t.get('kho_khan_kien_nghi') or ''
+                    if khokhan:
+                        ghichu += f"<br><b>Khó khăn/Kiến nghị:</b> {khokhan}" if ghichu else f"<b>Khó khăn/Kiến nghị:</b> {khokhan}"
+                    
+                    phoi_hop = t.get('phong_phoi_hop_ids') or []
+                    if phoi_hop and isinstance(phoi_hop, list):
+                        phoi_hop_names = [d['name'] for d in allDepartments if d['id'] in phoi_hop]
+                        if phoi_hop_names:
+                            ph_str = ", ".join(phoi_hop_names)
+                            ghichu += f"<br><b>Phối hợp:</b> {ph_str}" if ghichu else f"<b>Phối hợp:</b> {ph_str}"
+
+                    custom_attrs = t.get('custom_attributes') or {}
+                    if custom_attrs and allCustomFields:
+                        for k, v in custom_attrs.items():
+                            if v:
+                                field_label = k
+                                for f in allCustomFields:
+                                    if f.get('fieldName') == k:
+                                        field_label = f.get('fieldLabel', k)
+                                        break
+                                ghichu += f"<br><b>{field_label}:</b> {v}" if ghichu else f"<b>{field_label}:</b> {v}"
+
+                    if ttype == '3':
+                        thang_thuc_hien = t.get('thang_thuc_hien') or ''
+                        thong_bao_kl = t.get('thong_bao_ket_luan') or ''
+                        phong_chu_tri = deptGroup["name"]
+                        so_vb = t.get('so_van_ban_da_tham_muu') or ''
+                        
+                        html += f'''
+                        <tr>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{stt_dept}.{stt_task}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{thang_thuc_hien}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{noidung}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{thong_bao_kl}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{nguoi}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{han}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{phong_chu_tri}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{tiendo}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{so_vb}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{ghichu}</td>
+                        </tr>
+                        '''
+                    else:
+                        ketqua = t.get('ket_qua_thuc_hien') or ''
+                        so_vb_tham_muu = t.get('so_van_ban_da_tham_muu') or ''
+                        if so_vb_tham_muu:
+                            ketqua += f"<br><b>VB tham mưu:</b> {so_vb_tham_muu}" if ketqua else f"<b>VB tham mưu:</b> {so_vb_tham_muu}"
+                            
+                        ngay_xac_nhan_hoan_thanh = t.get('ngay_xac_nhan_hoan_thanh') or ''
+                        if ngay_xac_nhan_hoan_thanh:
+                            ngay_xn_ht = format_d2(ngay_xac_nhan_hoan_thanh)
+                            ketqua += f"<br><b>Ngày XN HT:</b> {ngay_xn_ht}" if ketqua else f"<b>Ngày XN HT:</b> {ngay_xn_ht}"
+
+                        so_van_ban_so_phat_hanh = t.get('so_van_ban_so_phat_hanh') or ''
+                        if so_van_ban_so_phat_hanh:
+                            ketqua += f"<br><b>Số VB Sở ban hành:</b> {so_van_ban_so_phat_hanh}" if ketqua else f"<b>Số VB Sở ban hành:</b> {so_van_ban_so_phat_hanh}"
+                            
+                        html += f'''
+                        <tr>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{stt_dept}.{stt_task}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{so_phat_hanh}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{trich_yeu}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{noidung}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{nguoi}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{han}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{ketqua}</td>
+                            <td style="padding: 8px; text-align: center; border: 1px solid black;">{tiendo}</td>
+                            <td style="padding: 8px; border: 1px solid black;">{ghichu}</td>
+                        </tr>
+                        '''
+            html += '''
+                </tbody>
+            </table>
+            '''
+    else:
+        for deptGroup in tasksByDept.values():
+            if len(deptGroup['tasks']) == 0: continue
+            
+            html += f'<h3 style="color: #2b579a; border-bottom: 2px solid #2b579a; padding-bottom: 5px; margin-top: 30px;">[{deptGroup["name"]}]</h3>'
+            
+            tasksByProgress = {'1': [], '2': [], '3': [], '4': []}
+            for t in deptGroup['tasks']:
+                p = str(t.get('tien_do_thuc_hien', '1'))
+                if p in tasksByProgress: tasksByProgress[p].append(t)
+                
+            for p in progressOrder:
+                if len(tasksByProgress[p]) > 0:
+                    pInfo = progressLabels[p]
+                    html += f'<h4 style="margin-top: 15px; margin-bottom: 10px; color: {pInfo["color"]};">{pInfo["icon"]} Nhóm: {pInfo["label"]} ({len(tasksByProgress[p])})</h4>'
+                    html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; margin-top: 10px; margin-bottom: 20px;">'
+                    
+                    for t in tasksByProgress[p]:
+                        title = t.get('trich_yeu') or t.get('noi_dung') or 'Không có tiêu đề'
+                        detail = t.get('noi_dung_chi_dao') or ''
+                        deadline = f"Hạn: {format_d2(t.get('thoi_han_hoan_thanh'))}" if t.get('thoi_han_hoan_thanh') else 'Không có hạn'
+                        
+                        html += f'''
+                        <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 15px; background-color: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border-left: 4px solid {pInfo["color"]}; display: flex; flex-direction: column;">
+                            <div style="font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #2c3e50; line-height: 1.4;">{title}</div>
+                            {f'<div style="font-size: 13px; color: #555; margin-bottom: 12px; flex-grow: 1; line-height: 1.5;">{detail}</div>' if detail else '<div style="flex-grow: 1;"></div>'}
+                            <div style="font-size: 12px; color: #7f8c8d; border-top: 1px dashed #eee; padding-top: 8px;">
+                                <i class="fas fa-clock" style="margin-right: 4px;"></i> {deadline}
+                            </div>
+                        </div>
+                        '''
+                    html += '</div>'
 
     html += """
     <table style="width: 100%; border-collapse: collapse; margin-top: 40px; border: none;">
