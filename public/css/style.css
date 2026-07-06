@@ -1014,7 +1014,7 @@ button:active {
     }
 
     .header-title-sub {
-        font-size: 0.85rem !important;
+        font-size: 0.65rem !important;
     }
 
     .header-logo {
@@ -1559,3 +1559,605 @@ button:active {
 }
 
 /* End AI Chat Widget */
+
+/* ===== Văn bản preview: mô phỏng TRANG A4 THẬT (tỉ lệ 210:297, lề & font y như bản in/.doc) ===== */
+.a4stage {
+    background: #e9edf3;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+    overflow: auto;
+    max-height: calc(100vh - 200px);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start
+}
+
+.a4sizer {
+    margin: 0 auto
+}
+
+/* bọc trang, flex của stage căn giữa */
+#vbPreview.a4page {
+    width: 794px;
+    min-height: 1123px;
+    box-sizing: border-box;
+    padding: 75px 57px 75px 113px;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 0;
+    font-family: "Times New Roman", "Times", serif !important;
+    font-size: 14pt;
+    line-height: 1.15;
+    box-shadow: 0 1px 12px rgba(0, 0, 0, .28)
+}
+
+#vbPreview.a4page * {
+    font-family: "Times New Roman", "Times", serif !important;
+}
+
+/* Typography — áp dụng CẢ màn hình lẫn in; cỡ chữ thống nhất QC1230 Phụ lục III */
+#vbPreview .vbhead,
+#vbPreview .vbhead td {
+    font-size: 13pt
+}
+
+#vbPreview .hdr13 {
+    font-size: 13pt
+}
+
+#vbPreview .quochieu {
+    font-size: 12pt;
+    white-space: nowrap
+}
+
+#vbPreview .vbhead .u {
+    font-size: 13pt
+}
+
+#vbPreview .diadanh {
+    font-size: 13pt
+}
+
+#vbPreview .vvline {
+    font-size: 13pt;
+    text-align: center;
+    margin-top: 6pt
+}
+
+#vbPreview .sol-row {
+    margin-top: 6pt;
+    font-size: 13pt
+}
+
+#vbPreview .tenloai {
+    font-size: 14pt
+}
+
+#vbPreview .noinhan {
+    font-size: 11pt
+}
+
+#vbPreview .noinhan .t {
+    font-size: 12pt
+}
+
+/* Bảng đầu 2 hàng: số ký hiệu NGANG HÀNG địa danh */
+.vbhead {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse
+}
+
+.vbhead .hcell {
+    text-align: center;
+    vertical-align: top;
+    padding: 0
+}
+
+.u {
+    border-bottom: 1.5px solid #000;
+    display: inline-block;
+    padding-bottom: 1px
+}
+
+.center {
+    text-align: center
+}
+
+.bold {
+    font-weight: bold
+}
+
+.ital {
+    font-style: italic
+}
+
+.tenloai {
+    text-align: center;
+    font-weight: bold;
+    margin: 14pt 0 2pt;
+    text-transform: uppercase
+}
+
+.trichyeu {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 3pt
+}
+
+.shortline {
+    width: 24mm;
+    height: 0;
+    border-bottom: 1.2pt solid #000;
+    margin: 3pt auto 0
+}
+
+/* (cũ) */
+/* QC1230: gạch dưới = charLine (ký tự ─), khớp với bản .doc Word */
+#vbPreview .cline {
+    font-size: 13pt;
+    line-height: 1;
+    text-align: center;
+    margin: 1pt 0 0;
+    color: #000
+}
+
+.noidung {
+    text-align: justify;
+    margin: 8pt 0
+}
+
+/* NĐ30 §II.6.e: mỗi đoạn nội dung thụt dòng đầu 1,27cm, cách đoạn tối thiểu 6pt */
+#vbPreview .ndp {
+    margin: 0 0 6pt;
+    text-align: justify;
+    text-indent: 1.27cm
+}
+
+.kyblock .inner {
+    text-align: center;
+    min-width: 55mm
+}
+
+.noinhan {
+    line-height: 1.3;
+    margin-top: 16pt;
+    text-align: left
+}
+
+.noinhan .t {
+    font-style: italic;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 2pt
+}
+
+
+/* ===== ADMIN DRAFTING MODULE STYLES (STATE ADMIN STYLE) ===== */
+.admin-layout {
+    display: grid;
+    grid-template-columns: 420px 8px 1fr;
+    height: 100%;
+    min-height: calc(100vh - 80px);
+    background: var(--bg-body);
+    overflow: hidden;
+}
+
+.admin-sidebar {
+    background: white;
+    border-right: 2px solid #94a3b8;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+
+.admin-sidebar-header {
+    padding: 16px 20px;
+    background: #8b0000;
+    /* Maroon */
+    color: #fff;
+    border-bottom: 3px solid #daa520;
+    /* Gold */
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.admin-sidebar-header h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+}
+
+.admin-sidebar-header .subtitle {
+    margin: 4px 0 0;
+    color: #ffdb58;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.admin-form-container {
+    padding: 15px;
+}
+
+.admin-panel {
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.admin-highlight {
+    border: 2px solid #8b0000;
+}
+
+.admin-panel .panel-header {
+    background: #f1f5f9;
+    padding: 10px 15px;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 1px solid #cbd5e1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+.admin-highlight .panel-header {
+    background: #fff1f2;
+    color: #9f1239;
+    border-bottom: 1px solid #fda4af;
+}
+
+.admin-panel .panel-body {
+    padding: 15px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin-bottom: 10px;
+}
+
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 6px;
+}
+
+.hint-text {
+    font-weight: 400;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+.admin-input,
+.admin-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 2px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background: #fff;
+}
+
+.admin-input:focus,
+.admin-textarea:focus {
+    border-color: #8b0000;
+    box-shadow: 0 0 0 1px #8b0000;
+    outline: none;
+}
+
+.admin-textarea {
+    resize: vertical;
+}
+
+.mt-10 {
+    margin-top: 10px;
+}
+
+.mb-10 {
+    margin-bottom: 10px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* AI Admin Box */
+.admin-ai-box {
+    background: #f8fafc;
+    border: 2px solid #0f172a;
+    border-radius: 4px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.admin-ai-box .aihd {
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+.ai-input-group {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.ai-input {
+    flex: 1;
+    border-color: #64748b;
+}
+
+.admin-btn {
+    padding: 8px 16px;
+    border-radius: 2px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+.btn-admin-ai {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+}
+
+.btn-admin-ai:hover {
+    background: #1e293b;
+}
+
+.btn-admin-primary {
+    background: #8b0000;
+    color: #fff;
+    border-color: #8b0000;
+}
+
+.btn-admin-primary:hover {
+    background: #7f0000;
+}
+
+.btn-admin-ghost {
+    background: #f8fafc;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.btn-admin-ghost:hover {
+    background: #e2e8f0;
+}
+
+/* Main Area */
+.admin-main {
+    display: flex;
+    flex-direction: column;
+    background: #e2e8f0;
+    /* Light desk background */
+    overflow: hidden;
+}
+
+.admin-action-bar {
+    background: #f1f5f9;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #cbd5e1;
+    z-index: 5;
+}
+
+.action-bar-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-bar-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-preview-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.admin-details {
+    width: 100%;
+    max-width: 800px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+}
+
+.admin-details summary {
+    padding: 10px 15px;
+    font-weight: 700;
+    color: #1e293b;
+    cursor: pointer;
+}
+
+.admin-details .ltbody {
+    padding: 15px;
+    border-top: 1px solid #cbd5e1;
+}
+
+.a4-canvas {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 40px;
+}
+
+.admin-a4stage {
+    background: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+.admin-a4page {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1) !important;
+    border-radius: 0;
+    background: white;
+}
+
+@media(max-width:1100px) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .admin-layout>.gutter-horizontal {
+        display: none;
+    }
+
+    .admin-sidebar {
+        border-right: none;
+        border-bottom: 4px solid #94a3b8;
+    }
+
+    .admin-sidebar,
+    .admin-main {
+        overflow-y: visible;
+    }
+}
+
+footer.app {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 10px 18px 40px;
+    color: var(--muted);
+    font-size: 11.5px
+}
+
+.printonly {
+    display: none
+}
+
+@media print {
+    @page {
+        size: A4;
+        margin: 20mm 15mm 20mm 30mm
+    }
+
+    header.app,
+    .nav,
+    .no-print,
+    footer.app,
+    .overlay {
+        display: none !important
+    }
+
+    .wrap,
+    .card {
+        padding: 0;
+        margin: 0;
+        border: none;
+        max-width: none;
+        background: #fff
+    }
+
+    .grid2,
+    .splitcol,
+    .admin-layout {
+        display: block !important
+    }
+
+    .gutter {
+        display: none !important
+    }
+
+    /* Reset mô phỏng A4 màn hình → khi IN: bỏ khung xám, bỏ zoom, bỏ padding mm (đã có @page làm lề) */
+    .a4stage,
+    .admin-a4stage {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        overflow: visible;
+        max-height: none;
+        display: block
+    }
+
+    .a4sizer {
+        width: auto !important;
+        height: auto !important;
+        margin: 0
+    }
+
+    #vbPreview.a4page,
+    #vbPreview.admin-a4page {
+        width: auto;
+        min-height: 0;
+        padding: 0;
+        box-shadow: none !important;
+        zoom: 1 !important
+    }
+
+    #vbPreview {
+        border: none;
+        padding: 0
+    }
+
+    .printonly {
+        display: block;
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 10px
+    }
+
+    .tablewrap {
+        border: none
+    }
+
+    table {
+        min-width: 0;
+        font-size: 11px
+    }
+
+    body {
+        background: #fff
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact
+    }
+
+    /* Cỡ chữ giữ nguyên như màn hình (đã set ở rule #vbPreview ...). Chỉ chặn rule table{11px} ở trên */
+    #vbPreview .vbhead td {
+        min-width: 0
+    }
+}

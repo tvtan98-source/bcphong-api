@@ -77,9 +77,6 @@
                             <li data-target="cycles" class="admin-only sub-item"
                                 style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-calendar-alt"></i> Quản
                                 lý Chu kỳ</li>
-                            <li data-target="report-custom-fields" class="admin-only sub-item"
-                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-cogs"></i> Cấu hình
-                                Trường Động BC</li>
                             <li data-target="synthesize" class="admin-only sub-item"
                                 style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-magic"
                                     style="color: #f39c12;"></i> Trợ lý Tổng hợp</li>
@@ -102,9 +99,6 @@
                             <li data-target="task-categories" class="admin-only sub-item"
                                 style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-tags"></i> Quản lý Loại
                                 Nhiệm vụ</li>
-                            <li data-target="custom-fields" class="admin-only sub-item"
-                                style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-cogs"></i> Cấu hình
-                                Trường Động</li>
                             <li data-target="task-synthesize" class="admin-only sub-item"
                                 style="padding-left: 45px; font-size: 0.9em;"><i class="fas fa-magic"
                                     style="color: #f39c12;"></i> Trợ lý tổng hợp nhiệm vụ</li>
@@ -134,6 +128,8 @@
                                     class="fas fa-history"></i> Lịch sử hệ thống</li>
                             <li data-target="settings" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
                                     class="fas fa-database"></i> Sao lưu & Cài đặt hệ thống</li>
+                            <li data-target="all-custom-fields" class="sub-item" style="padding-left: 45px; font-size: 0.9em;"><i
+                                    class="fas fa-cogs"></i> Quản lý Trường dữ liệu</li>
                         </ul>
 
                         <li data-target="documents" style="margin-top: 10px; font-weight: 700; color: var(--primary);">
@@ -163,6 +159,9 @@
                             <h2 id="page-title" style="margin: 0;">Bảng điều khiển</h2>
                         </div>
                         <div style="display: flex; align-items: center; gap: 20px;">
+                            <button onclick="window.app.switchSection('drafting')" class="btn-primary glow-effect" style="padding: 8px 15px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">
+                                <i class="fas fa-file-signature"></i> Soạn thảo văn bản
+                            </button>
                             <div class="current-time hidden-mobile" id="clock"
                                 style="color: var(--text-light); font-weight: 500;"></div>
 
@@ -768,107 +767,119 @@
                             </div>
                         </div>
 
-                        <!-- Report Custom Fields Section -->
-                        <div id="section-report-custom-fields" class="section hidden">
-                            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
-
-                                <!-- Cột Trái: Bảng danh sách trường động -->
-                                <div style="flex: 2; min-width: 400px;">
-                                    <div class="action-bar" style="margin-bottom: 15px;">
-                                        <button onclick="window.app.openReportCustomFieldModal()"
-                                            class="btn-primary admin-only"><i class="fas fa-plus"></i> Thêm Trường Động
-                                            BC</button>
+                        <!-- Unified Custom Fields Section -->
+                        <div id="section-all-custom-fields" class="section hidden">
+                            <div class="tabs-container">
+                                <div class="tabs-header" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                                    <button id="btn-tab-task-cf" class="btn-primary" onclick="window.app.switchCustomFieldTab('task')">Trường động Nhiệm vụ</button>
+                                    <button id="btn-tab-report-cf" class="btn-secondary" onclick="window.app.switchCustomFieldTab('report')">Trường động Báo cáo</button>
+                                </div>
+                                
+                                <!-- Task Custom Fields Tab -->
+                                <div id="tab-task-custom-fields">
+                                    <div class="glass-card" style="margin-bottom: 20px; padding: 15px 25px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-left: 4px solid var(--primary); background: rgba(255, 255, 255, 0.85); box-shadow: 0 4px 20px rgba(0,0,0,0.05); border-radius: 12px; backdrop-filter: blur(10px);">
+                                        <div style="display: flex; gap: 20px; flex: 1; align-items: center;">
+                                            <div style="flex: 1; max-width: 350px; position: relative;">
+                                                <i class="fas fa-filter" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--primary);"></i>
+                                                <select id="filter-cf-task-type" class="form-select" onchange="window.app.renderCustomFieldsTable()" style="width: 100%; padding: 10px 15px 10px 40px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.95rem; background-color: #fff; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); transition: all 0.3s; cursor: pointer; appearance: none;">
+                                                    <option value="">🎯 Tất cả loại nhiệm vụ</option>
+                                                </select>
+                                                <i class="fas fa-chevron-down" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #94a3b8; pointer-events: none; font-size: 0.8rem;"></i>
+                                            </div>
+                                            <div style="flex: 1; max-width: 350px; position: relative;">
+                                                <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--primary);"></i>
+                                                <input type="text" id="filter-cf-search" class="form-control" placeholder="Tìm kiếm trường dữ liệu..." oninput="window.app.renderCustomFieldsTable()" style="width: 100%; padding: 10px 15px 10px 40px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.95rem; background-color: #fff; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); transition: all 0.3s;">
+                                            </div>
+                                        </div>
+                                        <button onclick="window.app.openCustomFieldModal()" class="btn-primary admin-only" style="padding: 10px 20px; border-radius: 8px; font-weight: 600; box-shadow: 0 4px 12px rgba(34, 90, 160, 0.2); transition: all 0.3s ease; display: flex; align-items: center; gap: 8px;" onmouseover="this.style.transform='translateY(-2px)';" onmouseout="this.style.transform='translateY(0)';">
+                                            <i class="fas fa-plus"></i> Thêm Trường
+                                        </button>
                                     </div>
-                                    <div class="table-container glass-card">
+                                    <div class="table-container glass-card mt-20">
                                         <table class="data-table">
                                             <thead>
                                                 <tr>
-                                                    <th>Loại báo cáo</th>
+                                                    <th>Loại nhiệm vụ</th>
                                                     <th>Trường dữ liệu</th>
                                                     <th>Nhãn hiển thị</th>
+                                                    <th>Phân loại</th>
                                                     <th>Loại Dữ liệu</th>
                                                     <th>Bắt buộc</th>
                                                     <th>Thao tác</th>
                                                 </tr>
                                             </thead>
-                                            <tbody id="report-custom-fields-tbody"></tbody>
+                                            <tbody id="custom-fields-tbody"></tbody>
                                         </table>
                                     </div>
                                 </div>
 
-                                <!-- Cột Phải: Form Cấu hình Nhãn -->
-                                <div style="flex: 1; min-width: 350px;">
-                                    <div class="glass-card" style="padding: 25px;">
-                                        <h2
-                                            style="margin-bottom: 20px; color: var(--primary); font-size: 1.2rem; display: flex; align-items: center; gap: 10px;">
-                                            <i class="fas fa-cog"></i> Nhãn Báo cáo mặc định
-                                        </h2>
-                                        <form id="settings-form">
-                                            <div class="form-group">
-                                                <label>Loại Báo cáo áp dụng:</label>
-                                                <select id="setting-report-type" class="form-select"
-                                                    onchange="window.app.loadSettingsFormForType(this.value)">
-                                                    <option value="WEEK">Báo cáo theo Tuần</option>
-                                                    <option value="MONTH">Báo cáo theo Tháng</option>
-                                                    <option value="QUARTER">Báo cáo theo Quý</option>
-                                                    <option value="YEAR">Báo cáo theo Năm</option>
-                                                </select>
+                                <!-- Report Custom Fields Tab -->
+                                <div id="tab-report-custom-fields" class="hidden">
+                                    <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                                        <!-- Cột Trái: Bảng danh sách trường động -->
+                                        <div style="flex: 2; min-width: 400px;">
+                                            <div class="action-bar" style="margin-bottom: 15px;">
+                                                <button onclick="window.app.openReportCustomFieldModal()"
+                                                    class="btn-primary admin-only"><i class="fas fa-plus"></i> Thêm Trường Động BC</button>
                                             </div>
-                                            <div class="form-group">
-                                                <label id="label-setting-mainAgencyWorks">Trường 1 (Mặc định: I. Công
-                                                    tác chính của cơ quan):</label>
-                                                <input type="text" id="setting-mainAgencyWorks" class="form-control"
-                                                    required>
+                                            <div class="table-container glass-card">
+                                                <table class="data-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Loại báo cáo</th>
+                                                            <th>Trường dữ liệu</th>
+                                                            <th>Nhãn hiển thị</th>
+                                                            <th>Loại Dữ liệu</th>
+                                                            <th>Bắt buộc</th>
+                                                            <th>Thao tác</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="report-custom-fields-tbody"></tbody>
+                                                </table>
                                             </div>
-                                            <div class="form-group">
-                                                <label id="label-setting-mainDepartmentWorks">Trường 2 (Mặc định: II.
-                                                    Công tác chính của các phòng ban):</label>
-                                                <input type="text" id="setting-mainDepartmentWorks" class="form-control"
-                                                    required>
+                                        </div>
+
+                                        <!-- Cột Phải: Form Cấu hình Nhãn -->
+                                        <div style="flex: 1; min-width: 350px;">
+                                            <div class="glass-card" style="padding: 25px;">
+                                                <h2 style="margin-bottom: 20px; color: var(--primary); font-size: 1.2rem; display: flex; align-items: center; gap: 10px;">
+                                                    <i class="fas fa-cog"></i> Nhãn Báo cáo mặc định
+                                                </h2>
+                                                <form id="settings-form">
+                                                    <div class="form-group">
+                                                        <label>Loại Báo cáo áp dụng:</label>
+                                                        <select id="setting-report-type" class="form-select"
+                                                            onchange="window.app.loadSettingsFormForType(this.value)">
+                                                            <option value="WEEK">Báo cáo theo Tuần</option>
+                                                            <option value="MONTH">Báo cáo theo Tháng</option>
+                                                            <option value="QUARTER">Báo cáo theo Quý</option>
+                                                            <option value="YEAR">Báo cáo theo Năm</option>
+                                                        </select>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label id="label-setting-mainAgencyWorks">Trường 1 (Mặc định: I. Công tác chính của cơ quan):</label>
+                                                        <input type="text" id="setting-mainAgencyWorks" class="form-control" required>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label id="label-setting-mainDepartmentWorks">Trường 2 (Mặc định: II. Công tác chính của các phòng ban):</label>
+                                                        <input type="text" id="setting-mainDepartmentWorks" class="form-control" required>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label id="label-setting-focusWorksThisWeek">Trường 3 (Mặc định: III. Công tác trọng tâm tuần này):</label>
+                                                        <input type="text" id="setting-focusWorksThisWeek" class="form-control" required>
+                                                    </div>
+                                                    <div class="form-group">
+                                                        <label>Trường 4 (Mặc định: IV. Công tác chuyển đổi số):</label>
+                                                        <input type="text" id="setting-digitalTransformationWorks" class="form-control" required>
+                                                    </div>
+                                                    <div class="form-actions" style="justify-content: flex-end; margin-top: 25px;">
+                                                        <button type="submit" class="btn-primary" style="width: 100%;">Lưu Cài đặt</button>
+                                                    </div>
+                                                </form>
                                             </div>
-                                            <div class="form-group">
-                                                <label id="label-setting-focusWorksThisWeek">Trường 3 (Mặc định: III.
-                                                    Công tác trọng tâm tuần này):</label>
-                                                <input type="text" id="setting-focusWorksThisWeek" class="form-control"
-                                                    required>
-                                            </div>
-                                            <div class="form-group">
-                                                <label>Trường 4 (Mặc định: IV. Công tác chuyển đổi số):</label>
-                                                <input type="text" id="setting-digitalTransformationWorks"
-                                                    class="form-control" required>
-                                            </div>
-                                            <div class="form-actions"
-                                                style="justify-content: flex-end; margin-top: 25px;">
-                                                <button type="submit" class="btn-primary" style="width: 100%;">Lưu Cài
-                                                    đặt</button>
-                                            </div>
-                                        </form>
+                                        </div>
                                     </div>
                                 </div>
-
-                            </div>
-                        </div>
-
-                        <!-- Custom Fields Section -->
-                        <div id="section-custom-fields" class="section hidden">
-                            <div class="action-bar">
-                                <button onclick="window.app.openCustomFieldModal()" class="btn-primary admin-only"><i
-                                        class="fas fa-plus"></i> Thêm Trường Động</button>
-                            </div>
-                            <div class="table-container glass-card mt-20">
-                                <table class="data-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Loại nhiệm vụ</th>
-                                            <th>Trường dữ liệu</th>
-                                            <th>Nhãn hiển thị</th>
-                                            <th>Loại Dữ liệu</th>
-                                            <th>Bắt buộc</th>
-                                            <th>Thao tác</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="custom-fields-tbody"></tbody>
-                                </table>
                             </div>
                         </div>
 
@@ -1125,7 +1136,197 @@
                             </div>
                         </div>
 
+  <section id="section-drafting" class="section hidden">
+    <div class="admin-layout no-print" id="stSplit">
+
+      <!-- CỘT TRÁI: FORM SOẠN THẢO -->
+      <div class="admin-sidebar">
+        <div class="admin-sidebar-header">
+          <h2><i class="fas fa-edit"></i> Soạn thảo văn bản</h2>
+          <p class="subtitle">Hệ thống hỗ trợ nghiệp vụ Hành chính Nhà nước</p>
+        </div>
+
+        <div class="admin-form-container">
+          <!-- § 1. LOẠI & KÝ HIỆU -->
+          <div class="admin-panel">
+            <div class="panel-header"><i class="fas fa-clipboard-list"></i> Loại &amp; Ký hiệu</div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="form-group">
+                  <label>Loại văn bản</label>
+                  <select id="st_loai" class="admin-input" onchange="onChangeLoai()">
+                    <option value="CONG_VAN">Công văn</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Phòng soạn thảo</label>
+                  <select id="st_phong" class="admin-input" onchange="onChangeLoai()">
+                    <option>VP</option><option>GDMN</option><option>GDPT</option><option>GDTXNNĐH</option>
+                    <option>TCCB</option><option>KHTC</option><option>HSSV</option><option>KTPC</option>
+                    <option>QLCL</option><option>GDNCL</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="form-group">
+                  <label>Số / ký hiệu <span class="hint-text">(tự sinh)</span></label>
+                  <input id="st_so" class="admin-input" value="     /SGDĐT-VP" oninput="renderVB()">
+                </div>
+                <div class="form-group">
+                  <label>Người soạn <span class="hint-text">(mã, vd: QA)</span></label>
+                  <input id="st_nguoisoan" class="admin-input" value="QA" oninput="syncNoiNhan()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- § 2. PHẦN ĐẦU -->
+          <div class="admin-panel">
+            <div class="panel-header"><i class="fas fa-university"></i> Phần đầu</div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="form-group">
+                  <label>Cơ quan chủ quản <span class="hint-text">(dùng | xuống dòng)</span></label>
+                  <input id="st_chuquan" class="admin-input" value="ỦY BAN NHÂN DÂN|THÀNH PHỐ HỒ CHÍ MINH" oninput="renderVB()">
+                </div>
+                <div class="form-group">
+                  <label>Cơ quan ban hành</label>
+                  <input id="st_coquan" class="admin-input" value="SỞ GIÁO DỤC VÀ ĐÀO TẠO" oninput="renderVB()">
+                </div>
+              </div>
+              <div class="row">
+                <div class="form-group">
+                  <label>Địa danh, ngày tháng</label>
+                  <input id="st_ngay" class="admin-input" value="Thành phố Hồ Chí Minh, ngày ... tháng ... năm 2026" oninput="renderVB()">
+                </div>
+                <div class="form-group">
+                  <label>Kính gửi / Kính trình <span class="hint-text">(ngăn bằng dấu ";")</span></label>
+                  <input id="st_kinhgui" class="admin-input" value="..." placeholder="VD: Ủy ban nhân dân..." oninput="renderVB()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- § 3. NỘI DUNG -->
+          <div class="admin-panel admin-highlight">
+            <div class="panel-header"><i class="fas fa-file-alt"></i> Nội dung</div>
+            <div class="panel-body">
+              <div class="form-group">
+                <label>Trích yếu <span class="hint-text">(V/v... hoặc Về việc...)</span></label>
+                <input id="st_trichyeu" class="admin-input" value="V/v ..." oninput="renderVB()">
+              </div>
+              <div class="form-group mt-10">
+                <label>Nội dung chính</label>
+                <textarea id="st_noidung" class="admin-textarea" style="min-height:160px" oninput="renderVB()">[Nhập nội dung, hoặc mô tả ý chính rồi bấm "AI soạn" bên dưới]</textarea>
+              </div>
+
+              <!-- Box AI -->
+              <div class="admin-ai-box">
+                <div class="aihd"><i class="fas fa-robot"></i> Hệ thống Trợ lý số / AI</div>
+                <div class="ai-input-group">
+                  <input id="st_brief" class="admin-input ai-input" placeholder="VD: triển khai NQ 57, giao 5 nhiệm vụ...">
+                  <button class="btn-admin-ai admin-btn" onclick="aiSoanNoiDung()"><i class="fas fa-cogs"></i> Soạn</button>
+                  <button class="btn-admin-ghost admin-btn" onclick="lamSachNoiDung()" title="Bóc bỏ dấu ** * # còn sót, đưa về đúng thể thức"><i class="fas fa-broom"></i> Làm sạch</button>
+                </div>
+                <div class="status" id="st_status"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- § 4. PHẦN CUỐI -->
+          <div class="admin-panel">
+            <div class="panel-header"><i class="fas fa-signature"></i> Phần cuối</div>
+            <div class="panel-body">
+              <div class="row">
+                <div class="form-group">
+                  <label>Nơi nhận <span class="hint-text">(mỗi dòng một mục)</span></label>
+                  <textarea id="st_noinhan" class="admin-textarea" style="min-height:94px" oninput="renderVB()">- Như trên;
+- Lưu: VT, VP (QA).</textarea>
+                </div>
+                <div class="form-group">
+                  <label>Thẩm quyền ký</label>
+                  <select id="st_quyenky" class="admin-input" onchange="onChangeQuyenKy()">
+                    <option value="">(ký trực tiếp)</option>
+                    <option value="KT.">KT. — Ký thay</option>
+                    <option value="TL.">TL. — Thừa lệnh</option>
+                    <option value="TUQ.">TUQ. — Thừa ủy quyền</option>
+                    <option value="TM.">TM. — Thay mặt</option>
+                    <option value="Q.">Q. — Quyền</option>
+                  </select>
+
+                  <label class="mt-10">Chức vụ <span class="hint-text">(người được ký thay)</span></label>
+                  <input id="st_chucvu" class="admin-input" value="GIÁM ĐỐC" oninput="renderVB()">
+
+                  <label id="lbl_chucvuky" class="mt-10" style="display:none">Chức vụ người ký thực</label>
+                  <input id="st_chucvuky" class="admin-input" placeholder="VD: PHÓ GIÁM ĐỐC..." oninput="renderVB()" style="display:none">
+
+                  <label class="mt-10">Họ tên người ký</label>
+                  <input id="st_hoten" class="admin-input" value="Nguyễn Văn A" oninput="renderVB()">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- GUTTER DRAGGER -->
+      <div class="gutter gutter-horizontal no-print" title="Kéo để chỉnh độ rộng cột"></div>
+
+      <!-- CỘT PHẢI: PREVIEW + XUẤT -->
+      <div class="admin-main">
+        <div class="admin-action-bar no-print">
+          <div class="action-bar-title">
+            <i class="fas fa-eye"></i> Bản xem trước
+          </div>
+          <div class="action-bar-buttons">
+            <button class="admin-btn btn-admin-ghost" onclick="kiemTraChatLuong()"><i class="fas fa-check-circle"></i> Kiểm tra</button>
+            <button class="admin-btn btn-admin-ghost" onclick="copyVB()"><i class="fas fa-copy"></i> Sao chép</button>
+            <button class="admin-btn btn-admin-ghost" onclick="taiDoc()"><i class="fas fa-download"></i> Tải .doc</button>
+            <button class="admin-btn btn-admin-primary" onclick="window.print()"><i class="fas fa-print"></i> In / PDF</button>
+            <button class="admin-btn btn-admin-ai" onclick="vbDiTrinhKy()"><i class="fas fa-paper-plane"></i> Trình ký</button>
+          </div>
+        </div>
+
+        <div class="admin-preview-container">
+          <details class="ltbox no-print admin-details" style="margin-bottom:15px">
+            <summary><i class="fas fa-link"></i> Hệ thống Văn bản đi (API trình ký &amp; ban hành)</summary>
+            <div class="ltbody">
+              <p class="hint-text">Chuyển dự thảo đã hoàn chỉnh sang hệ thống QLVB/LGSP của đơn vị để vào quy trình trình ký → ban hành.</p>
+              <div class="form-group mt-10">
+                <label>API endpoint (nhận văn bản đi / trình ký)</label>
+                <input id="vbdi_url" class="admin-input" placeholder="VD: https://lgsp.tphcm.gov.vn/api/vanban-di">
+              </div>
+              <div class="form-group mt-10">
+                <label>Token truy cập (Bearer)</label>
+                <input id="vbdi_token" type="password" class="admin-input" placeholder="Khóa do hệ thống cấp">
+              </div>
+              <button class="admin-btn btn-admin-ghost mt-10" onclick="vbdiSaveCfg()"><i class="fas fa-save"></i> Lưu cấu hình</button>
+              <div class="status" id="vbdi_status"></div>
+            </div>
+          </details>
+
+          <div id="st_qc" class="out no-print admin-qc" style="display:none;"></div>
+          <p class="hint-text no-print text-center mb-10"><i class="fas fa-info-circle"></i> NĐ 30/2020/NĐ-CP &amp; Quy chế 1230/QC-SGDĐT — xem trước đúng tỉ lệ trang A4</p>
+
+          <div class="a4-canvas">
+            <div id="vbStage" class="a4stage admin-a4stage">
+              <div id="vbSizer" class="a4sizer">
+                <div id="vbPreview" class="a4page admin-a4page"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
                     </div>
+                    
+                    <footer style="text-align: center; padding: 15px; font-size: 0.9rem; color: var(--text-light); border-top: 1px solid var(--border-color); background-color: var(--white); margin-top: auto;">
+                        Đơn vị thực hiện: Văn phòng Sở; Hỗ trợ kỹ thuật ông Trần Văn Tân (Chuyên viên Văn phòng) - SĐT: <a href="tel:0966375505" style="color: var(--primary); text-decoration: none; font-weight: 500;">0966 375 505</a>
+                    </footer>
                 </main>
             </div>
         </div>
@@ -1428,11 +1629,7 @@
                     <!-- Basic Fields (Rendered by JS based on task type) -->
                     <div id="task-standard-fields" class="grid-2" style="gap: 15px;"></div>
 
-                    <!-- Dynamic Fields -->
-                    <h3 class="mt-20 text-primary"
-                        style="border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">Thông tin bổ sung
-                    </h3>
-                    <div id="task-dynamic-fields" class="grid-2" style="gap: 15px; margin-top: 15px;"></div>
+                    <!-- Dynamic fields are injected directly into the sections -->
 
                     <div class="form-actions mt-20">
                         <button type="button" class="btn-secondary" onclick="closeModal('task-modal')">Hủy</button>
@@ -1527,6 +1724,13 @@
                     <div class="form-group">
                         <label>Tên hiển thị (Label):</label>
                         <input type="text" id="cf-label" class="form-control" required placeholder="vd: Ghi chú thêm">
+                    </div>
+                    <div class="form-group">
+                        <label>Phân loại trường động:</label>
+                        <select id="cf-category" class="form-select" required>
+                            <option value="task_info">Trường động Thông tin nhiệm vụ</option>
+                            <option value="task_progress">Trường động Báo cáo kết quả / Cập nhật tiến độ</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Kiểu dữ liệu:</label>
@@ -1722,7 +1926,8 @@
     <script src="https://npmcdn.com/flatpickr/dist/l10n/vn.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr@latest/dist/plugins/monthSelect/index.js"></script>
     <script src="/js/api.js?v=5"></script>
-    <script src="/js/app.js?v=16"></script>
+    <script src="/js/soanthao.js"></script>
+    <script src="/js/app.js"></script>
 </body>
 
 </html>

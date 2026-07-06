@@ -1,0 +1,133 @@
+  <section class="section" id="section-drafting" style="display: none;">
+    <div class="splitcol" id="stSplit" style="grid-template-columns:34% 8px 1fr">
+
+      <!-- CỘT TRÁI: FORM -->
+      <div class="card no-print">
+        <h2>✍️ Soạn thảo văn bản</h2>
+
+        <!-- § 1. LOẠI & KÝ HIỆU -->
+        <div class="slabel first">📋 Loại &amp; Ký hiệu</div>
+        <div class="row">
+          <div><label>Loại văn bản</label>
+            <select id="st_loai" onchange="onChangeLoai()">
+              <option value="CONG_VAN">Công văn</option>
+            </select>
+          </div>
+          <div><label>Phòng soạn thảo</label>
+            <select id="st_phong" onchange="onChangeLoai()">
+              <option>VP</option><option>GDMN</option><option>GDPT</option><option>GDTXNNĐH</option>
+              <option>TCCB</option><option>KHTC</option><option>HSSV</option><option>KTPC</option>
+              <option>QLCL</option><option>GDNCL</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Số / ký hiệu <span style="font-weight:400;color:var(--muted)">(tự sinh)</span></label>
+            <input id="st_so" value="     /SGDĐT-VP" oninput="renderVB()">
+          </div>
+          <div><label>Người soạn <span style="font-weight:400;color:var(--muted)">(mã, vd: QA)</span></label>
+            <input id="st_nguoisoan" value="QA" oninput="syncNoiNhan()">
+          </div>
+        </div>
+
+        <!-- § 2. PHẦN ĐẦU -->
+        <div class="slabel">🏛️ Phần đầu</div>
+        <div class="row">
+          <div><label>Cơ quan chủ quản <span style="font-weight:400;color:var(--muted)">(dùng | xuống dòng)</span></label>
+            <input id="st_chuquan" value="ỦY BAN NHÂN DÂN|THÀNH PHỐ HỒ CHÍ MINH" oninput="renderVB()">
+          </div>
+          <div><label>Cơ quan ban hành</label>
+            <input id="st_coquan" value="SỞ GIÁO DỤC VÀ ĐÀO TẠO" oninput="renderVB()">
+          </div>
+        </div>
+        <div class="row">
+          <div><label>Địa danh, ngày tháng</label>
+            <input id="st_ngay" value="Thành phố Hồ Chí Minh, ngày ... tháng ... năm 2026" oninput="renderVB()">
+          </div>
+          <div><label>Kính gửi / Kính trình / Kính mời <span style="font-weight:400;color:var(--muted)">(nhiều nơi nhận: ngăn bằng dấu ";")</span></label>
+            <input id="st_kinhgui" value="..." placeholder='VD: Ủy ban nhân dân các phường, xã, đặc khu; Hiệu trưởng các trường THPT và đơn vị trực thuộc Sở' oninput="renderVB()">
+          </div>
+        </div>
+
+        <!-- § 3. NỘI DUNG -->
+        <div class="slabel">📝 Nội dung</div>
+        <label>Trích yếu <span style="font-weight:400;color:var(--muted)">(V/v... hoặc Về việc...)</span></label>
+        <input id="st_trichyeu" value="V/v ..." oninput="renderVB()">
+        <label style="margin-top:10px">Nội dung chính</label>
+        <textarea id="st_noidung" style="min-height:160px" oninput="renderVB()">[Nhập nội dung, hoặc mô tả ý chính rồi bấm "AI soạn" bên dưới]</textarea>
+        <!-- Box AI — tách riêng, nổi bật -->
+        <div class="aiprompt">
+          <div class="aihd">✨ AI soạn nội dung</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="st_brief" placeholder="VD: triển khai NQ 57, giao 5 nhiệm vụ, hạn tháng 6/2026" style="flex:1">
+            <button class="btn-ai" style="white-space:nowrap" onclick="aiSoanNoiDung()">✨ Soạn</button>
+            <button class="btn-ghost" style="white-space:nowrap" onclick="lamSachNoiDung()" title="Bóc bỏ dấu ** * # còn sót, đưa về đúng thể thức">🧹 Làm sạch</button>
+          </div>
+          <div class="status" id="st_status"></div>
+        </div>
+
+        <!-- § 4. PHẦN CUỐI -->
+        <div class="slabel">📌 Phần cuối</div>
+        <div class="row">
+          <div>
+            <label>Nơi nhận <span style="font-weight:400;color:var(--muted)">(mỗi dòng một mục)</span></label>
+            <textarea id="st_noinhan" style="min-height:94px" oninput="renderVB()">- Như trên;
+- Lưu: VT, VP (QA).</textarea>
+          </div>
+          <div>
+            <label>Thẩm quyền ký</label>
+            <select id="st_quyenky" onchange="onChangeQuyenKy()">
+              <option value="">(ký trực tiếp)</option>
+              <option value="KT.">KT. — Ký thay</option>
+              <option value="TL.">TL. — Thừa lệnh</option>
+              <option value="TUQ.">TUQ. — Thừa ủy quyền</option>
+              <option value="TM.">TM. — Thay mặt</option>
+              <option value="Q.">Q. — Quyền</option>
+            </select>
+            <label style="margin-top:6px">Chức vụ <span style="font-weight:400;color:var(--muted)">(người được ký thay)</span></label>
+            <input id="st_chucvu" value="GIÁM ĐỐC" oninput="renderVB()">
+            <label id="lbl_chucvuky" style="display:none;margin-top:6px">Chức vụ người ký thực</label>
+            <input id="st_chucvuky" placeholder="VD: PHÓ GIÁM ĐỐC, CHÁNH VĂN PHÒNG" oninput="renderVB()" style="display:none">
+            <label style="margin-top:6px">Họ tên người ký</label>
+            <input id="st_hoten" value="Nguyễn Văn A" oninput="renderVB()">
+          </div>
+        </div>
+      </div>
+
+      <div class="gutter no-print" title="Kéo để chỉnh độ rộng cột"></div>
+      <!-- CỘT PHẢI: PREVIEW + XUẤT -->
+      <div class="card">
+        <!-- Tiêu đề + nút xuất ở TRÊN (ẩn khi in) -->
+        <div class="no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+          <h2 style="margin:0">👁️ Bản xem trước</h2>
+          <div class="btn-row" style="margin:0">
+            <button class="btn-primary btn-sm" onclick="window.print()">🖨️ In / PDF</button>
+            <button class="btn-ghost btn-sm" onclick="taiDoc()">⬇️ Tải .doc</button>
+            <button class="btn-ghost btn-sm" onclick="copyVB()">📋 Sao chép</button>
+            <button class="btn-ghost btn-sm" onclick="kiemTraChatLuong()">✅ Kiểm tra chất lượng</button>
+            <button class="btn-ai btn-sm" onclick="vbDiTrinhKy()">📤 Trình ký</button>
+          </div>
+        </div>
+        <details class="ltbox no-print" style="margin-bottom:10px">
+          <summary>🔗 Hệ thống Văn bản đi (API trình ký &amp; ban hành)</summary>
+          <div class="ltbody">
+            <p class="hint" style="margin:0 0 8px">Chuyển dự thảo đã hoàn chỉnh sang hệ thống QLVB/LGSP của đơn vị để vào quy trình trình ký → ban hành (hệ thống đó nối Trục liên thông). Trình duyệt không nối thẳng Trục.</p>
+            <label>API endpoint (nhận văn bản đi / trình ký)</label>
+            <input id="vbdi_url" placeholder="VD: https://lgsp.tphcm.gov.vn/api/vanban-di" style="width:100%">
+            <label style="margin-top:8px">Token truy cập (Bearer)</label>
+            <input id="vbdi_token" type="password" placeholder="Khóa do hệ thống cấp (lưu cục bộ máy này)" style="width:100%">
+            <button class="btn-ghost btn-sm" style="margin-top:8px" onclick="vbdiSaveCfg()">💾 Lưu cấu hình</button>
+            <div class="status" id="vbdi_status"></div>
+          </div>
+        </details>
+        <div id="st_qc" class="out no-print" style="display:none;margin-bottom:12px;max-height:300px;overflow:auto"></div>
+        <p class="hint no-print" style="margin-bottom:12px">NĐ 30/2020/NĐ-CP &amp; Quy chế 1230/QC-SGDĐT — xem trước đúng tỉ lệ trang A4</p>
+        <div id="vbStage" class="a4stage">
+          <div id="vbSizer" class="a4sizer">
+            <div id="vbPreview" class="a4page"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>

@@ -30,7 +30,7 @@ _TASK_ALLOWED_CREATE_FIELDS = {
     'thoi_han_yeu_cau', 'phong_chu_tri_id', 'phong_phoi_hop_ids',
     'tien_do_thuc_hien', 'ngay_xac_nhan_hoan_thanh',
     'so_van_ban_so_phat_hanh', 'ly_do_qua_han', 'ket_qua_thuc_hien',
-    'kho_khan_kien_nghi', 'so_van_ban_da_tham_muu', 'ghi_chu',
+    'kho_khan_kien_nghi', 'so_van_ban_da_tham_muu'
     'custom_attributes',
 }
 
@@ -65,7 +65,7 @@ def _map_header_to_field(header_name: str) -> Optional[str]:
     if 'khó khăn' in h or 'kiến nghị' in h: return 'kho_khan_kien_nghi'
     if 'thông báo kết luận' in h: return 'thong_bao_ket_luan'
     if 'số văn bản đã tham mưu' in h: return 'so_van_ban_da_tham_muu'
-    if 'ghi chú' in h: return 'ghi_chu'
+    if 'lý do quá hạn' in h: return 'ly_do_qua_han'
     return None
 
 
@@ -140,9 +140,12 @@ def _parse_excel_field(field: str, val, all_departments: list, all_directors: li
 
 @router.get("/")
 def get_tasks(
+    request: Request,
     taskType: Optional[str] = None,
     month: Optional[str] = None,
     departmentId: Optional[str] = None,
+    progress: Optional[str] = None,
+    search: Optional[str] = None,
     user: dict = Depends(verify_token)
 ):
     tasks = read_data('tasks')
@@ -155,6 +158,33 @@ def get_tasks(
         tasks = [t for t in tasks if t.get('thang_thuc_hien') == month]
     if departmentId:
         tasks = [t for t in tasks if t.get('phong_chu_tri_id') == departmentId]
+    if progress:
+        tasks = [t for t in tasks if str(t.get('tien_do_thuc_hien')) == progress]
+    if search:
+        s = search.lower()
+        tasks = [t for t in tasks if 
+                 (t.get('trich_yeu') and s in str(t['trich_yeu']).lower()) or
+                 (t.get('noi_dung') and s in str(t['noi_dung']).lower()) or
+                 (t.get('thong_bao_ket_luan') and s in str(t['thong_bao_ket_luan']).lower()) or
+                 (t.get('so_phat_hanh') and s in str(t['so_phat_hanh']).lower()) or
+                 (t.get('ket_qua_thuc_hien') and s in str(t['ket_qua_thuc_hien']).lower()) or
+                 (t.get('noi_dung_chi_dao') and s in str(t['noi_dung_chi_dao']).lower())
+                 ]
+
+    custom_filters = {k: v for k, v in request.query_params.items() if k.startswith('custom_')}
+    if custom_filters:
+        filtered_tasks = []
+        for t in tasks:
+            match = True
+            for k, v in custom_filters.items():
+                field_name = k[7:]
+                attr_val = t.get('custom_attributes', {}).get(field_name, '')
+                if str(v).lower() not in str(attr_val).lower():
+                    match = False
+                    break
+            if match:
+                filtered_tasks.append(t)
+        tasks = filtered_tasks
         
     return tasks
 
@@ -307,17 +337,17 @@ def export_tasks(
     header_keys = ['id', 'thang_thuc_hien']
     
     if type == 1:
-        headers.extend(['Số phát hành UBND', 'Trích yếu', 'Nội dung chỉ đạo', 'Người chỉ đạo', 'Người theo dõi', 'Thời hạn hoàn thành', 'Phòng chủ trì', 'Phòng phối hợp', 'Tiến độ thực hiện', 'Ngày xác nhận HT', 'Số văn bản Sở ban hành', 'Lý do quá hạn', 'Ghi chú'])
-        header_keys.extend(['so_phat_hanh', 'trich_yeu', 'noi_dung_chi_dao', 'nguoi_chi_dao', 'nguoi_theo_doi', 'thoi_han_hoan_thanh', 'phong_chu_tri', 'phong_phoi_hop', 'tien_do', 'ngay_xac_nhan_hoan_thanh', 'so_van_ban_so_phat_hanh', 'ly_do_qua_han', 'ghi_chu'])
+        headers.extend(['Số phát hành UBND', 'Trích yếu', 'Nội dung chỉ đạo', 'Người chỉ đạo', 'Người theo dõi', 'Thời hạn hoàn thành', 'Phòng chủ trì', 'Phòng phối hợp', 'Tiến độ thực hiện', 'Ngày xác nhận HT', 'Số văn bản Sở ban hành', 'Lý do quá hạn'])
+        header_keys.extend(['so_phat_hanh', 'trich_yeu', 'noi_dung_chi_dao', 'nguoi_chi_dao', 'nguoi_theo_doi', 'thoi_han_hoan_thanh', 'phong_chu_tri', 'phong_phoi_hop', 'tien_do', 'ngay_xac_nhan_hoan_thanh', 'so_van_ban_so_phat_hanh', 'ly_do_qua_han'])
     elif type == 2:
-        headers.extend(['Nội dung', 'Phòng chủ trì', 'Phòng phối hợp', 'Tiến độ thực hiện', 'Kết quả thực hiện', 'Khó khăn/Kiến nghị', 'Ghi chú'])
-        header_keys.extend(['noi_dung', 'phong_chu_tri', 'phong_phoi_hop', 'tien_do', 'ket_qua_thuc_hien', 'kho_khan_kien_nghi', 'ghi_chu'])
+        headers.extend(['Nội dung', 'Phòng chủ trì', 'Phòng phối hợp', 'Tiến độ thực hiện', 'Kết quả thực hiện', 'Khó khăn/Kiến nghị'])
+        header_keys.extend(['noi_dung', 'phong_chu_tri', 'phong_phoi_hop', 'tien_do', 'ket_qua_thuc_hien', 'kho_khan_kien_nghi'])
     elif type == 3:
-        headers.extend(['Nội dung', 'Thông báo kết luận', 'Người chỉ đạo', 'Thời hạn yêu cầu', 'Phòng chủ trì', 'Phòng phối hợp', 'Tiến độ thực hiện', 'Số văn bản đã tham mưu', 'Ghi chú'])
-        header_keys.extend(['noi_dung', 'thong_bao_ket_luan', 'nguoi_chi_dao', 'thoi_han_yeu_cau', 'phong_chu_tri', 'phong_phoi_hop', 'tien_do', 'so_van_ban_da_tham_muu', 'ghi_chu'])
+        headers.extend(['Nội dung', 'Thông báo kết luận', 'Người chỉ đạo', 'Thời hạn yêu cầu', 'Phòng chủ trì', 'Phòng phối hợp', 'Tiến độ thực hiện', 'Số văn bản đã tham mưu'])
+        header_keys.extend(['noi_dung', 'thong_bao_ket_luan', 'nguoi_chi_dao', 'thoi_han_yeu_cau', 'phong_chu_tri', 'phong_phoi_hop', 'tien_do', 'so_van_ban_da_tham_muu'])
     else:
-        headers.extend(['Nội dung nhiệm vụ', 'Phòng chủ trì', 'Tiến độ thực hiện', 'Ghi chú'])
-        header_keys.extend(['noi_dung', 'phong_chu_tri', 'tien_do', 'ghi_chu'])
+        headers.extend(['Nội dung nhiệm vụ', 'Phòng chủ trì', 'Tiến độ thực hiện'])
+        header_keys.extend(['noi_dung', 'phong_chu_tri', 'tien_do'])
         
     for f in customFields:
         headers.append(f"[Tùy chỉnh] {f.get('fieldLabel')}")
@@ -750,7 +780,7 @@ def synthesize_tasks(
                     p = str(t.get('tien_do_thuc_hien', '1'))
                     tiendo = progressLabels.get(p, {}).get('label', '')
                     
-                    ghichu = t.get('ghi_chu') or t.get('ly_do_qua_han') or ''
+                    ghichu = t.get('ly_do_qua_han') or ''
                     khokhan = t.get('kho_khan_kien_nghi') or ''
                     if khokhan:
                         ghichu += f"<br><b>Khó khăn/Kiến nghị:</b> {khokhan}" if ghichu else f"<b>Khó khăn/Kiến nghị:</b> {khokhan}"

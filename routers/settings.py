@@ -19,7 +19,9 @@ router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 
 class SettingsUpdate(BaseModel):
-    reportLabels: Dict[str, Any]
+    reportLabels: dict = {}
+    hiddenFixedFields: list = []
+    renamedFixedFields: dict = {}
 
     @validator('reportLabels')
     def labels_not_empty(cls, v):
@@ -38,8 +40,14 @@ def get_settings(user: dict = Depends(verify_token)):
                 "mainDepartmentWorks": "II. Công tác chính của các phòng ban",
                 "focusWorksThisWeek": "III. Công tác trọng tâm tuần này",
                 "digitalTransformationWorks": "IV. Công tác chuyển đổi số"
-            }
+            },
+            "hiddenFixedFields": [],
+            "renamedFixedFields": {}
         }
+    if 'hiddenFixedFields' not in settings:
+        settings['hiddenFixedFields'] = []
+    if 'renamedFixedFields' not in settings:
+        settings['renamedFixedFields'] = {}
     return settings
 
 
@@ -47,9 +55,15 @@ def get_settings(user: dict = Depends(verify_token)):
 def update_settings(req: SettingsUpdate, user: dict = Depends(RequireRole(['ADMIN']))):
     settings = read_data('settings')
     if not settings:
-        settings = {"reportLabels": {}}
+        settings = {"reportLabels": {}, "hiddenFixedFields": [], "renamedFixedFields": {}}
         
-    settings['reportLabels'].update(req.reportLabels)
+    if 'reportLabels' in req.model_dump():
+        settings['reportLabels'].update(req.reportLabels)
+    if req.hiddenFixedFields is not None:
+        settings['hiddenFixedFields'] = req.hiddenFixedFields
+    if req.renamedFixedFields is not None:
+        settings['renamedFixedFields'] = req.renamedFixedFields
+        
     write_data('settings', settings)
     return settings
 

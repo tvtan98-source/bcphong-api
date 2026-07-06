@@ -1,0 +1,20 @@
+const LOAI={
+  CONG_VAN:{ten:"Công văn",ma:"",struct:"congvan"},
+  CONG_DIEN:{ten:"Công điện",ma:"CĐ",struct:"tenloai"},
+  QUYET_DINH:{ten:"Quyết định",ma:"QĐ",struct:"quyetdinh"},
+  CHI_THI:{ten:"Chỉ thị",ma:"CT",struct:"tenloai"},
+  KE_HOACH:{ten:"Kế hoạch",ma:"KH",struct:"tenloai"},
+  CHUONG_TRINH:{ten:"Chương trình",ma:"CTr",struct:"tenloai"},
+  PHUONG_AN:{ten:"Phương án",ma:"PA",struct:"tenloai"},
+  DE_AN:{ten:"Đề án",ma:"ĐA",struct:"tenloai"},
+  BAO_CAO:{ten:"Báo cáo",ma:"BC",struct:"tenloai"},
+  TO_TRINH:{ten:"Tờ trình",ma:"TTr",struct:"tenloai"},
+  PHIEU_TRINH:{ten:"Phiếu trình",ma:"",struct:"tenloai"},
+  THONG_BAO:{ten:"Thông báo",ma:"TB",struct:"tenloai"},
+  HUONG_DAN:{ten:"Hướng dẫn",ma:"HD",struct:"tenloai"},
+  QUY_CHE:{ten:"Quy chế",ma:"QC",struct:"tenloai"},
+  QUY_DINH:{ten:"Quy định",ma:"QyĐ",struct:"tenloai"},
+  GIAY_MOI:{ten:"Giấy mời",ma:"GM",struct:"giaymoi"},
+  GIAY_GIOI_THIEU:{ten:"Giấy giới thiệu",ma:"GGT",struct:"tenloai"},
+  BIEN_BAN:{ten:"Biên bản",ma:"BB",struct:"bienban"}
+}

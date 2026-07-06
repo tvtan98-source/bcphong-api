@@ -59,7 +59,6 @@ init_backup_cron()
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["X-XSS-Protection"] = "1; mode=block"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()"
@@ -70,6 +69,8 @@ async def add_security_headers(request: Request, call_next):
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
         "img-src 'self' data: blob: https://f1.hcm.edu.vn https://via.placeholder.com; "
         "connect-src 'self'; "
+        "frame-src 'self' blob: data:; "
+        "object-src 'self' blob: data:; "
         "frame-ancestors 'self';"
     )
     # HSTS chỉ bật trong production (HTTPS) để tránh vỡ local HTTP dev

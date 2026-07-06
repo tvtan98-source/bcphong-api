@@ -213,6 +213,7 @@ class App {
                     taskType: document.getElementById('cf-task-type').value,
                     fieldName: document.getElementById('cf-name').value,
                     fieldLabel: document.getElementById('cf-label').value,
+                    fieldCategory: document.getElementById('cf-category').value,
                     fieldType: document.getElementById('cf-type').value,
                     isRequired: document.getElementById('cf-required').checked
                 };
@@ -228,7 +229,20 @@ class App {
                     document.getElementById('custom-field-modal').classList.remove('active');
                     await this.loadCustomFields();
                 } catch(err) {
-                    this.showToast((err.response && err.response.data && (err.response.data.error || err.response.data.detail)) || 'Lỗi', 'error');
+                    let msg = 'Lỗi';
+                    if (err.response && err.response.data) {
+                        const d = err.response.data;
+                        if (d.error) {
+                            msg = typeof d.error === 'string' ? d.error : JSON.stringify(d.error);
+                        } else if (d.detail) {
+                            if (Array.isArray(d.detail)) {
+                                msg = d.detail.map(e => e.msg).join(', ');
+                            } else {
+                                msg = typeof d.detail === 'string' ? d.detail : JSON.stringify(d.detail);
+                            }
+                        }
+                    }
+                    this.showToast(msg, 'error');
                 }
             });
         }
@@ -655,7 +669,9 @@ class App {
             'tasks': 'Danh sách Nhiệm vụ',
             'custom-fields': 'Cấu hình Trường Động',
             'report-custom-fields': 'Cấu hình Trường Động Báo Cáo',
+            'all-custom-fields': 'Quản lý Trường dữ liệu',
             'task-categories': 'Quản lý Loại Nhiệm vụ',
+            'drafting': 'Soạn thảo văn bản',
             'audit-logs': 'Lịch sử hệ thống',
             'settings': 'Cấu hình Nhãn dữ liệu Báo cáo',
             'task-synthesize': 'Trợ lý TH Nhiệm vụ',
@@ -675,6 +691,16 @@ class App {
         if (target === 'tasks') await this.loadTasks();
         if (target === 'custom-fields') await this.loadCustomFields();
         if (target === 'report-custom-fields') await this.loadReportCustomFields();
+        if (target === 'all-custom-fields') {
+            try {
+                const tcRes = await window.API.taskCategories.getAll();
+                this.taskCategories = tcRes.data;
+                this.populateTaskCategoryDropdowns();
+            } catch(e) { console.error(e); }
+            await this.loadCustomFields();
+            await this.loadReportCustomFields();
+            this.switchCustomFieldTab('task');
+        }
         if (target === 'task-categories') this.renderTaskCategoriesTable();
         if (target === 'audit-logs') await this.loadAuditLogs();
         if (target === 'settings') this.renderSettings();
@@ -2130,7 +2156,23 @@ class App {
         }
     }
 
-    // --- CUSTOM FIELDS LOGIC ---
+    // --- CUSTOM FIELDS (TASKS) ---
+
+    switchCustomFieldTab(tabName) {
+        document.getElementById('tab-task-custom-fields').classList.add('hidden');
+        document.getElementById('tab-report-custom-fields').classList.add('hidden');
+        document.getElementById('btn-tab-task-cf').classList.replace('btn-primary', 'btn-secondary');
+        document.getElementById('btn-tab-report-cf').classList.replace('btn-primary', 'btn-secondary');
+
+        if (tabName === 'task') {
+            document.getElementById('tab-task-custom-fields').classList.remove('hidden');
+            document.getElementById('btn-tab-task-cf').classList.replace('btn-secondary', 'btn-primary');
+        } else if (tabName === 'report') {
+            document.getElementById('tab-report-custom-fields').classList.remove('hidden');
+            document.getElementById('btn-tab-report-cf').classList.replace('btn-secondary', 'btn-primary');
+        }
+    }
+
     async loadCustomFields() {
         if (this.user.role !== 'ADMIN') return;
         try {
@@ -2145,32 +2187,91 @@ class App {
         if (!tbody) return;
         tbody.innerHTML = '';
         
-        const typeLabels = {
-            1: 'Theo chỉ đạo UBND',
-            2: 'Theo CTCT năm',
-            3: 'Theo TBKL BGĐ'
-        };
         const dataTypeLabels = {
             'text': 'Văn bản',
             'number': 'Số',
-            'date': 'Ngày tháng'
+            'date': 'Ngày tháng',
+            'select': 'Lựa chọn'
         };
-        
-        this.customFields.forEach(cf => {
+
+        const renderFieldRow = (ff, isFixed) => {
             const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${typeLabels[cf.taskType]}</td>
-                <td class="font-bold text-primary">${cf.fieldName}</td>
-                <td>${cf.fieldLabel}</td>
-                <td>${dataTypeLabels[cf.fieldType]}</td>
-                <td>${cf.isRequired ? '<span class="text-danger"><i class="fas fa-check"></i> Có</span>' : 'Không'}</td>
-                <td>
-                    <button class="btn-info btn-sm" onclick="window.app.editCustomField('${cf.id}')"><i class="fas fa-edit"></i></button>
-                    <button class="btn-danger btn-sm" onclick="window.app.deleteCustomField('${cf.id}')"><i class="fas fa-trash"></i></button>
-                </td>
-            `;
+            if (isFixed) {
+                tr.style.backgroundColor = '#f8f9fa';
+                tr.innerHTML = `
+                    <td><span class="badge bg-secondary">Mặc định hệ thống</span></td>
+                    <td class="font-bold" style="color: #666;">${ff.fieldName}</td>
+                    <td style="color: #666;">${ff.fieldLabel}</td>
+                    <td>Thông tin nhiệm vụ</td>
+                    <td>${dataTypeLabels[ff.fieldType] || ff.fieldType}</td>
+                    <td>${ff.isRequired ? '<span class="text-danger"><i class="fas fa-check"></i> Có</span>' : 'Không'}</td>
+                    <td style="color: #999; font-style: italic; font-size: 0.9em;">Không thể sửa/xóa</td>
+                `;
+            } else {
+                tr.innerHTML = `
+                    <td><span class="badge bg-primary">Trường động</span></td>
+                    <td class="font-bold text-primary">${ff.fieldName}</td>
+                    <td>${ff.fieldLabel}</td>
+                    <td>${ff.fieldCategory === 'task_progress' ? 'Cập nhật tiến độ' : 'Thông tin nhiệm vụ'}</td>
+                    <td>${dataTypeLabels[ff.fieldType] || ff.fieldType}</td>
+                    <td>${ff.isRequired ? '<span class="text-danger"><i class="fas fa-check"></i> Có</span>' : 'Không'}</td>
+                    <td>
+                        <button class="btn-info btn-sm" onclick="window.app.editCustomField('${ff.id}')"><i class="fas fa-edit"></i></button>
+                        <button class="btn-danger btn-sm" onclick="window.app.deleteCustomField('${ff.id}')"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+            }
             tbody.appendChild(tr);
-        });
+        };
+
+        if (this.taskCategories && this.taskCategories.length > 0) {
+            // Populate filter dropdown if empty
+            const filterSelect = document.getElementById('filter-cf-task-type');
+            if (filterSelect && filterSelect.options.length <= 1) {
+                this.taskCategories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    filterSelect.appendChild(opt);
+                });
+            }
+
+            const selectedType = filterSelect ? filterSelect.value : '';
+            const searchInput = document.getElementById('filter-cf-search');
+            const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            this.taskCategories.forEach(cat => {
+                if (selectedType && String(cat.id) !== selectedType) return;
+
+                const catCustomFields = this.customFields.filter(cf => String(cf.taskType) === String(cat.id) || cf.taskType === "ALL");
+                const allFields = catCustomFields.map(f => ({...f, isFixed: f.isSystem === true}));
+
+                const filteredFields = allFields.filter(f => {
+                    if (!searchVal) return true;
+                    const fName = (f.fieldName || '').toLowerCase();
+                    const fLabel = (f.fieldLabel || '').toLowerCase();
+                    return fName.includes(searchVal) || fLabel.includes(searchVal);
+                });
+
+                if (filteredFields.length > 0) {
+                    const headerTr = document.createElement('tr');
+                    headerTr.innerHTML = `
+                        <td colspan="7" style="background-color: #e2e8f0; font-weight: bold; font-size: 1.05em; color: var(--primary); padding-top: 15px;">
+                            <i class="fas fa-folder-open"></i> Loại nhiệm vụ: ${cat.name}
+                        </td>
+                    `;
+                    tbody.appendChild(headerTr);
+                    
+                    filteredFields.forEach(f => {
+                        renderFieldRow(f, f.isFixed);
+                    });
+                }
+            });
+        } else {
+            // Hiển thị fallback nếu không có loại nhiệm vụ
+            const catCustomFields = this.customFields;
+            catCustomFields.forEach(cf => renderFieldRow(cf, cf.isSystem === true));
+        }
     }
 
     openCustomFieldModal() {
@@ -2187,6 +2288,7 @@ class App {
         document.getElementById('cf-task-type').value = cf.taskType;
         document.getElementById('cf-name').value = cf.fieldName;
         document.getElementById('cf-label').value = cf.fieldLabel;
+        document.getElementById('cf-category').value = cf.fieldCategory || 'task_info';
         document.getElementById('cf-type').value = cf.fieldType;
         document.getElementById('cf-required').checked = cf.isRequired;
         
@@ -2228,8 +2330,31 @@ class App {
         const dataTypeLabels = {
             'text': 'Văn bản',
             'number': 'Số',
-            'date': 'Ngày tháng'
+            'date': 'Ngày tháng',
+            'select': 'Lựa chọn'
         };
+        
+        const fixedReportFields = [
+            { fieldKey: 'department_id', fieldLabel: 'Phòng ban báo cáo', fieldType: 'select', isRequired: true },
+            { fieldKey: 'cycle_id', fieldLabel: 'Chu kỳ báo cáo', fieldType: 'select', isRequired: true },
+            { fieldKey: 'content', fieldLabel: 'Nội dung tổng hợp', fieldType: 'text', isRequired: true },
+            { fieldKey: 'status', fieldLabel: 'Trạng thái', fieldType: 'select', isRequired: true },
+            { fieldKey: 'submitted_at', fieldLabel: 'Ngày nộp', fieldType: 'date', isRequired: true }
+        ];
+
+        fixedReportFields.forEach(ff => {
+            const tr = document.createElement('tr');
+            tr.style.backgroundColor = '#f8f9fa';
+            tr.innerHTML = `
+                <td><span class="badge bg-secondary">Mặc định hệ thống</span></td>
+                <td class="font-bold" style="color: #666;">${ff.fieldKey}</td>
+                <td style="color: #666;">${ff.fieldLabel}</td>
+                <td>${dataTypeLabels[ff.fieldType] || ff.fieldType}</td>
+                <td>${ff.isRequired ? '<span style="color:red">Có</span>' : 'Không'}</td>
+                <td style="color: #999; font-style: italic; font-size: 0.9em;">Không thể sửa/xóa</td>
+            `;
+            tbody.appendChild(tr);
+        });
         
         const fields = this.reportCustomFields || [];
         fields.forEach(f => {
@@ -2298,7 +2423,7 @@ class App {
             this.currentPage = 1; // Reset to page 1 on new load
             
             // Populate TBKL dropdown if type === 3
-            if (parseInt(type) === 3) {
+            if (String(type) === "3") {
                 const tbklSelect = document.getElementById('filter-task-tbkl');
                 if (tbklSelect) {
                     const uniqueTBKL = [...new Set(this.tasks.map(t => t.thong_bao_ket_luan).filter(Boolean))].sort();
@@ -2321,36 +2446,33 @@ class App {
     }
 
     renderTasksTable() {
-        const type = parseInt(document.getElementById('filter-task-type').value || 1);
+        const type = document.getElementById('filter-task-type').value || "1";
         const thead = document.getElementById('tasks-thead');
         const tbody = document.getElementById('tasks-tbody');
         if (!thead || !tbody) return;
         
         const tbklContainer = document.getElementById('filter-tbkl-container');
         if (tbklContainer) {
-            tbklContainer.style.display = (type === 3) ? 'flex' : 'none';
+            tbklContainer.style.display = (String(type) === "3") ? 'flex' : 'none';
         }
         
-        const activeCustomFields = this.customFields.filter(f => f.taskType === type);
+        const activeCustomFields = this.customFields.filter(f => (String(f.taskType) === String(type) || f.taskType === "ALL") && !f.isSystem);
         
         // Define Headers
         let headersHTML = '<tr>';
         if (this.user && this.user.role === 'ADMIN') {
             headersHTML += `<th style="width: 40px; text-align: center;"><input type="checkbox" id="task-select-all" onclick="window.app.toggleTaskSelectAll(this)"></th>`;
         }
-        if (type === 1) {
+        if (String(type) === "1") {
             headersHTML += `<th>Tháng thực hiện</th><th>Số phát hành</th><th>Trích yếu</th><th>Phòng chủ trì</th><th>Tiến độ</th>`;
-        } else if (type === 2) {
+        } else if (String(type) === "2") {
             headersHTML += `<th>Tháng thực hiện</th><th>Nội dung</th><th>Phòng chủ trì</th><th>Tiến độ</th><th>Kết quả</th>`;
-        } else if (type === 3) {
+        } else if (String(type) === "3") {
             headersHTML += `<th>Tháng thực hiện</th><th>Nội dung thực hiện</th><th>Phòng chủ trì</th><th>Thời hạn</th><th>Tiến độ</th>`;
         } else {
             headersHTML += `<th>Tháng thực hiện</th><th>Nội dung nhiệm vụ</th><th>Phòng chủ trì</th><th>Tiến độ</th>`;
         }
-        
-        activeCustomFields.forEach(f => {
-            headersHTML += `<th>${f.fieldLabel}</th>`;
-        });
+        // Removed dynamic headers from list view per user request
         
         headersHTML += `<th>Thao tác</th></tr>`;
         thead.innerHTML = headersHTML;
@@ -2359,7 +2481,7 @@ class App {
         tbody.innerHTML = '';
         
         // Filter locally in case data was not fully filtered by backend due to params
-        let filteredTasks = this.tasks.filter(t => t.taskType === type);
+        let filteredTasks = this.tasks.filter(t => String(t.taskType) === String(type));
         const month = document.getElementById('filter-task-month')?.value;
         const deptId = document.getElementById('filter-task-dept')?.value;
         const directorId = document.getElementById('filter-task-director')?.value;
@@ -2415,7 +2537,7 @@ class App {
                 if (isNaN(dt.getTime())) return '';
                 let result = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
                 
-                if (progress == 3 || progress == 4) return result;
+                if (String(progress) === "3" || String(progress) === "4") return result;
 
                 const today = new Date();
                 today.setHours(0,0,0,0);
@@ -2431,20 +2553,17 @@ class App {
                 return result;
             };
 
-            if (type === 1) {
+            if (String(type) === "1") {
                 trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.so_phat_hanh || ''}</td><td>${t.trich_yeu || ''}</td><td>${dept ? dept.name : ''}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>`;
-            } else if (type === 2) {
+            } else if (String(type) === "2") {
                 trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.noi_dung || ''}</td><td>${dept ? dept.name : ''}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td><td>${t.ket_qua_thuc_hien || ''}</td>`;
-            } else if (type === 3) {
+            } else if (String(type) === "3") {
                 trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.noi_dung || ''}</td><td>${dept ? dept.name : ''}</td><td>${formatDateWithRemaining(t.thoi_han_yeu_cau, t.tien_do_thuc_hien)}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>`;
             } else {
                 trHTML += `<td>${formatMonthVN(t.thang_thuc_hien)}</td><td>${t.noi_dung || ''}</td><td>${dept ? dept.name : ''}</td><td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>`;
             }
             
-            activeCustomFields.forEach(f => {
-                const val = (t.custom_attributes && t.custom_attributes[f.fieldName]) ? t.custom_attributes[f.fieldName] : '';
-                trHTML += `<td>${val}</td>`;
-            });
+            // Removed dynamic data columns from list view per user request
             
             const isAssigned = (this.user.departmentId === t.phong_chu_tri_id);
             const canEdit = this.user.role === 'ADMIN' || isAssigned;
@@ -2497,7 +2616,7 @@ class App {
             const allTasks = res.data;
             
             const filtered = allTasks.filter(t => {
-                if (fType && t.taskType != fType) return false;
+                if (fType && String(t.taskType) !== String(fType)) return false;
                 if (fMonth && t.thang_thuc_hien !== fMonth) return false;
                 if (fDept && t.phong_chu_tri_id !== fDept) return false;
                 return true;
@@ -2515,11 +2634,11 @@ class App {
         if (canvas) {
             let notStarted = 0, inProgress = 0, completed = 0, overdue = 0;
             filteredTasks.forEach(t => {
-                const p = parseInt(t.tien_do_thuc_hien);
-                if (p === 1) notStarted++;
-                else if (p === 2) inProgress++;
-                else if (p === 3) completed++;
-                else if (p === 4) overdue++;
+                const p = String(t.tien_do_thuc_hien);
+                if (p === "1") notStarted++;
+                else if (p === "2") inProgress++;
+                else if (p === "3") completed++;
+                else if (p === "4") overdue++;
             });
 
             if (window.tasksChartInstance) window.tasksChartInstance.destroy();
@@ -2559,11 +2678,11 @@ class App {
             });
             filteredTasks.forEach(t => {
                 if (t.phong_chu_tri_id && deptsMap[t.phong_chu_tri_id]) {
-                    const p = parseInt(t.tien_do_thuc_hien);
-                    if (p === 1) deptsMap[t.phong_chu_tri_id].s1++;
-                    else if (p === 2) deptsMap[t.phong_chu_tri_id].s2++;
-                    else if (p === 3) deptsMap[t.phong_chu_tri_id].s3++;
-                    else if (p === 4) deptsMap[t.phong_chu_tri_id].s4++;
+                    const p = String(t.tien_do_thuc_hien);
+                    if (p === "1") deptsMap[t.phong_chu_tri_id].s1++;
+                    else if (p === "2") deptsMap[t.phong_chu_tri_id].s2++;
+                    else if (p === "3") deptsMap[t.phong_chu_tri_id].s3++;
+                    else if (p === "4") deptsMap[t.phong_chu_tri_id].s4++;
                 }
             });
             const depts = Object.values(deptsMap).filter(d => d.s1 + d.s2 + d.s3 + d.s4 > 0);
@@ -2632,7 +2751,7 @@ class App {
                 if (t.thang_thuc_hien) {
                     if (!monthMap[t.thang_thuc_hien]) monthMap[t.thang_thuc_hien] = { total: 0, completed: 0 };
                     monthMap[t.thang_thuc_hien].total++;
-                    if (parseInt(t.tien_do_thuc_hien) === 3 || parseInt(t.tien_do_thuc_hien) === 4) monthMap[t.thang_thuc_hien].completed++;
+                    if (String(t.tien_do_thuc_hien) === "3" || String(t.tien_do_thuc_hien) === "4") monthMap[t.thang_thuc_hien].completed++;
                 }
             });
             const months = Object.keys(monthMap).sort();
@@ -2687,7 +2806,7 @@ class App {
             if (isNaN(dt.getTime())) return '';
             let result = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
             
-            if (progress == 3 || progress == 4) return result;
+            if (String(progress) === "3" || String(progress) === "4") return result;
 
             const today = new Date();
             today.setHours(0,0,0,0);
@@ -2710,7 +2829,7 @@ class App {
         };
 
         let html = '';
-        const type = parseInt(task.taskType);
+        const type = String(task.taskType);
         
         // Common info
         html += `<div style="background: var(--glass-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border-color);">
@@ -2739,7 +2858,7 @@ class App {
             return d ? d.name : id;
         };
 
-        if (type === 1) {
+        if (type === "1") {
             addRow('Số phát hành UBND', task.so_phat_hanh);
             addRow('Trích yếu', task.trich_yeu);
             addRow('Nội dung chỉ đạo', task.noi_dung_chi_dao);
@@ -2749,11 +2868,11 @@ class App {
             addRow('Ngày xác nhận HT', formatDateVN(task.ngay_xac_nhan_hoan_thanh));
             addRow('Số VB Sở ban hành', task.so_van_ban_so_phat_hanh);
             addRow('Lý do quá hạn', task.ly_do_qua_han);
-        } else if (type === 2) {
+        } else if (type === "2") {
             addRow('Nội dung', task.noi_dung);
             addRow('Kết quả thực hiện', task.ket_qua_thuc_hien);
             addRow('Khó khăn/Kiến nghị', task.kho_khan_kien_nghi);
-        } else if (type === 3) {
+        } else if (type === "3") {
             addRow('Thông báo KL', task.thong_bao_ket_luan);
             addRow('Người chỉ đạo', getDirName(task.nguoi_chi_dao));
             addRow('Thời hạn yêu cầu', formatDateWithRemaining(task.thoi_han_yeu_cau, task.tien_do_thuc_hien));
@@ -2763,10 +2882,10 @@ class App {
             addRow('Nội dung nhiệm vụ', task.noi_dung);
         }
         
-        addRow('Ghi chú', task.ghi_chu);
+        // Ghi chú removed
         
         // Custom fields
-        const activeCustomFields = this.customFields.filter(f => f.taskType === type);
+        const activeCustomFields = this.customFields.filter(f => (String(f.taskType) === String(type) || f.taskType === "ALL") && !f.isSystem);
         if (activeCustomFields.length > 0 && task.custom_attributes) {
             html += `<tr><td colspan="2" style="padding: 15px 10px 5px; color: var(--primary); font-weight: bold; font-size: 1.1em; border-bottom: 1px solid var(--border-color); background-color: rgba(0,0,0,0.02);">Thông tin bổ sung</td></tr>`;
             activeCustomFields.forEach(f => {
@@ -2810,9 +2929,8 @@ class App {
         if (modalTitle) {
             modalTitle.innerText = id ? 'Cập nhật Nhiệm vụ' : 'Thêm mới Nhiệm vụ';
         }
-        const type = parseInt(document.getElementById('filter-task-type').value || 1);
+        const type = document.getElementById('filter-task-type').value || "1";
         const container = document.getElementById('task-standard-fields');
-        const dynamicContainer = document.getElementById('task-dynamic-fields');
         
         const generateProgressSelector = () => `
             <div class="form-group" style="grid-column: span 2;">
@@ -2842,12 +2960,28 @@ class App {
         let deptOptions = '<option value="">Chọn phòng ban...</option>' + this.departments.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
         let directorOptions = '<option value="">Chọn người chỉ đạo...</option>' + (this.directors || []).map(d => `<option value="${d.id}">${d.name}${d.title ? ' - ' + d.title : ''}</option>`).join('');
         
+        let dynamicInfoHtml = '';
+        let dynamicProgressHtml = '';
+        const activeCustomFields = this.customFields.filter(f => (String(f.taskType) === String(type) || f.taskType === "ALL") && !f.isSystem);
+        activeCustomFields.forEach(f => {
+            let input = '';
+            if (f.fieldType === 'text') input = `<input type="text" id="dyn-${f.fieldName}" class="form-control user-ctrl" ${f.isRequired?'required':''}>`;
+            if (f.fieldType === 'number') input = `<input type="number" id="dyn-${f.fieldName}" class="form-control user-ctrl" ${f.isRequired?'required':''}>`;
+            if (f.fieldType === 'date') input = `<input type="date" id="dyn-${f.fieldName}" class="form-control user-ctrl" ${f.isRequired?'required':''}>`;
+            let fieldHtml = `<div class="form-group"><label>${f.fieldLabel}${f.isRequired?' *':''}:</label>${input}</div>`;
+            if (f.fieldCategory === 'task_progress') {
+                dynamicProgressHtml += fieldHtml;
+            } else {
+                dynamicInfoHtml += fieldHtml;
+            }
+        });
+
         let html = '';
         const adminSectionStart = `<div class="task-section mb-20"><div class="section-header"><i class="fas fa-info-circle"></i> Thông tin nhiệm vụ</div><div style="display: flex; flex-direction: column; gap: 15px;">`;
-        const userSectionStart = `</div></div><div class="task-section highlight-section with-shadow"><div class="section-header"><i class="fas fa-edit"></i> Báo cáo kết quả / Cập nhật tiến độ</div><div style="display: flex; flex-direction: column; gap: 15px;">`;
-        const sectionEnd = `</div></div>`;
+        const userSectionStart = dynamicInfoHtml + `</div></div><div class="task-section highlight-section with-shadow"><div class="section-header"><i class="fas fa-edit"></i> Báo cáo kết quả / Cập nhật tiến độ</div><div style="display: flex; flex-direction: column; gap: 15px;">`;
+        const sectionEnd = dynamicProgressHtml + `</div></div>`;
 
-        if (type === 1) {
+        if (String(type) === "1") {
             html = adminSectionStart + `
                 <div class="form-group"><label>Tháng thực hiện:</label><input type="text" id="t-thang_thuc_hien" class="form-control admin-ctrl month-picker" placeholder="Chọn tháng..." required></div>
                 <div class="form-group"><label>Số phát hành UBND:</label><input type="text" id="t-so_phat_hanh" class="form-control admin-ctrl" required></div>
@@ -2862,9 +2996,8 @@ class App {
                 <div class="form-group"><label>Ngày xác nhận hoàn thành:</label><input type="date" id="t-ngay_xac_nhan_hoan_thanh" class="form-control user-ctrl"></div>
                 <div class="form-group"><label>Số VB Sở ban hành:</label><input type="text" id="t-so_van_ban_so_phat_hanh" class="form-control user-ctrl"></div>
                 <div class="form-group"><label>Lý do quá hạn (Nếu trễ):</label><textarea id="t-ly_do_qua_han" class="form-control user-ctrl" rows="2"></textarea></div>
-                <div class="form-group"><label>Ghi chú:</label><textarea id="t-ghi_chu" class="form-control user-ctrl" rows="2"></textarea></div>
             ` + sectionEnd;
-        } else if (type === 2) {
+        } else if (String(type) === "2") {
             html = adminSectionStart + `
                 <div class="form-group"><label>Tháng thực hiện:</label><input type="text" id="t-thang_thuc_hien" class="form-control admin-ctrl month-picker" placeholder="Chọn tháng..." required></div>
                 <div class="form-group"><label>Phòng chủ trì:</label><select id="t-phong_chu_tri_id" class="form-select admin-ctrl" required>${deptOptions}</select></div>
@@ -2873,9 +3006,8 @@ class App {
                 ${generateProgressSelector()}
                 <div class="form-group"><label>Kết quả thực hiện:</label><textarea id="t-ket_qua_thuc_hien" class="form-control user-ctrl" rows="2"></textarea></div>
                 <div class="form-group"><label>Khó khăn/Kiến nghị:</label><textarea id="t-kho_khan_kien_nghi" class="form-control user-ctrl" rows="2"></textarea></div>
-                <div class="form-group"><label>Ghi chú:</label><textarea id="t-ghi_chu" class="form-control user-ctrl" rows="2"></textarea></div>
             ` + sectionEnd;
-        } else if (type === 3) {
+        } else if (String(type) === "3") {
             html = adminSectionStart + `
                 <div class="form-group"><label>Tháng thực hiện:</label><input type="text" id="t-thang_thuc_hien" class="form-control admin-ctrl month-picker" placeholder="Chọn tháng..." required></div>
                 <div class="form-group"><label>Thông báo KL:</label><input type="text" id="t-thong_bao_ket_luan" class="form-control admin-ctrl" required></div>
@@ -2886,7 +3018,6 @@ class App {
             ` + userSectionStart + `
                 ${generateProgressSelector()}
                 <div class="form-group"><label>Số VB đã tham mưu:</label><input type="text" id="t-so_van_ban_da_tham_muu" class="form-control user-ctrl"></div>
-                <div class="form-group"><label>Ghi chú:</label><textarea id="t-ghi_chu" class="form-control user-ctrl" rows="2"></textarea></div>
             ` + sectionEnd;
         } else {
             html = adminSectionStart + `
@@ -2895,7 +3026,6 @@ class App {
                 <div class="form-group"><label>Nội dung nhiệm vụ:</label><textarea id="t-noi_dung" class="form-control admin-ctrl" required rows="3"></textarea></div>
             ` + userSectionStart + `
                 ${generateProgressSelector()}
-                <div class="form-group"><label>Ghi chú:</label><textarea id="t-ghi_chu" class="form-control user-ctrl" rows="2"></textarea></div>
             ` + sectionEnd;
         }
         container.innerHTML = html;
@@ -2910,18 +3040,6 @@ class App {
                 if (tInput) tInput.value = "1";
             }, 50);
         }
-        
-        // Render dynamic fields
-        let dynamicHtml = '';
-        const activeCustomFields = this.customFields.filter(f => f.taskType === type);
-        activeCustomFields.forEach(f => {
-            let input = '';
-            if (f.fieldType === 'text') input = `<input type="text" id="dyn-${f.fieldName}" class="form-control user-ctrl" ${f.isRequired?'required':''}>`;
-            if (f.fieldType === 'number') input = `<input type="number" id="dyn-${f.fieldName}" class="form-control user-ctrl" ${f.isRequired?'required':''}>`;
-            if (f.fieldType === 'date') input = `<input type="date" id="dyn-${f.fieldName}" class="form-control user-ctrl" ${f.isRequired?'required':''}>`;
-            dynamicHtml += `<div class="form-group"><label>${f.fieldLabel}${f.isRequired?' *':''}:</label>${input}</div>`;
-        });
-        dynamicContainer.innerHTML = dynamicHtml;
         
         // Populate data if edit
         let task = null;
@@ -2979,14 +3097,12 @@ class App {
         if (isAdmin) {
             // Admin can edit everything
             container.querySelectorAll('.admin-ctrl, .user-ctrl').forEach(el => el.disabled = false);
-            dynamicContainer.querySelectorAll('.user-ctrl').forEach(el => el.disabled = false);
             btnSave.style.display = 'inline-block';
         } else {
             if (isAssigned && task) {
                 // Dept can only edit user-ctrl (progress/results)
                 container.querySelectorAll('.admin-ctrl').forEach(el => el.disabled = true);
                 container.querySelectorAll('.user-ctrl').forEach(el => el.disabled = false);
-                dynamicContainer.querySelectorAll('.user-ctrl').forEach(el => el.disabled = false);
                 btnSave.style.display = 'inline-block';
             } else if (isAssigned && !task) {
                 // Dept cannot create new task
@@ -2996,7 +3112,6 @@ class App {
                 container.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
                 const cardsContainer = container.querySelector('.progress-selector-cards');
                 if (cardsContainer) cardsContainer.classList.add('disabled');
-                dynamicContainer.querySelectorAll('input, select, textarea').forEach(el => el.disabled = true);
                 btnSave.style.display = 'none';
             }
         }
@@ -3021,10 +3136,9 @@ class App {
 
     async saveTask() {
         const id = document.getElementById('task-id').value;
-        const type = parseInt(document.getElementById('filter-task-type').value || 1);
+        const type = document.getElementById('filter-task-type').value || "1";
         
         const container = document.getElementById('task-standard-fields');
-        const dynamicContainer = document.getElementById('task-dynamic-fields');
         
         const data = { taskType: type };
         
@@ -3036,7 +3150,7 @@ class App {
         });
         
         const custom_attributes = {};
-        const activeCustomFields = this.customFields.filter(f => f.taskType === type);
+        const activeCustomFields = this.customFields.filter(f => (String(f.taskType) === String(type) || f.taskType === "ALL") && !f.isSystem);
         activeCustomFields.forEach(f => {
             const dynEl = document.getElementById(`dyn-${f.fieldName}`);
             if (dynEl && dynEl.value) {
