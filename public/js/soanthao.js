@@ -60,9 +60,13 @@ async function callClaude(system,parts,maxTokens){
   const key=gv(LS.ckey);
   if(!key) throw new Error("Chưa nhập API key Claude. Vào ⚙️ Cài đặt AI.");
   const content=parts.map(p=>p.type==="pdf"?{type:"document",source:{type:"base64",media_type:p.mime||"application/pdf",data:p.data}}:{type:"text",text:p.text});
-  const res=await fetchRetry("https://api.anthropic.com/v1/messages",{method:"POST",
-    headers:{"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-    body:JSON.stringify({model:gv(LS.cmodel)||"claude-sonnet-4-6",max_tokens:maxTokens||4096,system:system,messages:[{role:"user",content:content}]})},"Claude");
+  const reqBody = {
+    url: "https://api.anthropic.com/v1/messages",
+    method: "POST",
+    headers: {"content-type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body: JSON.stringify({model:gv(LS.cmodel)||"claude-sonnet-4-6",max_tokens:maxTokens||4096,system:system,messages:[{role:"user",content:content}]})
+  };
+  const res=await fetchRetry("/api/ai/proxy-fetch",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(reqBody)},"Claude");
   if(!res.ok){let msg="Lỗi Claude "+res.status;try{const e=await res.json();if(e&&e.error&&e.error.message)msg+=": "+e.error.message;}catch(_){}if(res.status===401)msg="API key Claude không hợp lệ (401).";if(res.status===429)msg="Claude: vượt giới hạn (429) — đã tự thử lại nhưng vẫn bận, chờ chút rồi thử lại.";if(res.status===529)msg="Claude đang quá tải (529) — đã tự thử lại, chờ chút rồi thử lại.";throw new Error(msg);}
   const data=await res.json();
   return (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("").trim();
@@ -70,7 +74,7 @@ async function callClaude(system,parts,maxTokens){
 async function callGemini(system,parts,maxTokens){
   const key=gv(LS.gkey);
   if(!key) throw new Error("Chưa nhập API key Gemini. Vào ⚙️ Cài đặt AI (lấy miễn phí tại aistudio.google.com).");
-  const model=gv(LS.gmodel)||"gemini-2.5-flash";
+  const model=gv(LS.gmodel)||"gemini-2.0-flash";
   const gp=parts.map(p=>p.type==="pdf"?{inlineData:{mimeType:p.mime||"application/pdf",data:p.data}}:{text:p.text});
   /* Gemini 2.5 (flash/pro) có "thinking" — token suy luận TÍNH VÀO maxOutputTokens → nếu không tách,
      suy luận ăn hết hạn mức, nội dung hiển thị bị CẮT NGANG. Tách: thinkingBudget riêng + chừa đủ token cho nội dung. */
@@ -79,9 +83,15 @@ async function callGemini(system,parts,maxTokens){
   const thinkBudget=isThink?8192:0;
   const genCfg={maxOutputTokens: want + thinkBudget};
   if(isThink) genCfg.thinkingConfig={thinkingBudget:thinkBudget};
-  const res=await fetchRetry("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),{
+  const reqBody = {
+    url: "https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent?key="+encodeURIComponent(key),
+    method: "POST",
+    headers: {"content-type":"application/json"},
+    body: JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:gp}],generationConfig:genCfg})
+  };
+  const res=await fetchRetry("/api/ai/proxy-fetch",{
     method:"POST",headers:{"content-type":"application/json"},
-    body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:gp}],generationConfig:genCfg})},"Gemini");
+    body:JSON.stringify(reqBody)},"Gemini");
   if(!res.ok){let msg="Lỗi Gemini "+res.status;try{const e=await res.json();if(e&&e.error&&e.error.message)msg+=": "+e.error.message;}catch(_){}if(res.status===400)msg+=" (kiểm tra key/tên model)";if(res.status===429)msg="Gemini: vượt giới hạn miễn phí (429) — đã tự thử lại nhưng vẫn bận, chờ chút rồi thử lại.";if(res.status===503)msg="Gemini đang quá tải (503) — đã tự thử lại nhưng mô hình vẫn bận. Chờ chút rồi thử lại, hoặc đổi sang gemini-2.5-flash-lite / gemini-2.0-flash ở ⚙️ Cài đặt.";throw new Error(msg);}
   const data=await res.json();
   const c=data.candidates&&data.candidates[0];
@@ -1030,28 +1040,72 @@ function lamSachNoiDung(){
   renderVB();
   setStatus("st_status","ok", before===el.value?"Nội dung đã sạch — không còn dấu markdown.":"Đã bóc bỏ dấu **, *, # — nội dung đúng thể thức.");
 }
+let hasPopulatedTasks = false;
+async function populateTaskSelect() {
+    if(hasPopulatedTasks) return;
+    const sel = document.getElementById("st_task_datalist");
+    if(!sel) return;
+    try {
+        if (window.API && window.API.tasks) {
+            const res = await window.API.tasks.getAll({});
+            const data = res.data;
+            if (Array.isArray(data) && data.length > 0) {
+                sel.innerHTML = '';
+                data.forEach(t => {
+                    const opt = document.createElement("option");
+                    const noiDung = t.noi_dung || t.noi_dung_chi_dao || '';
+                    const tieuDe = t.trich_yeu ? `${t.trich_yeu} - ` : '';
+                    const ketQua = t.ket_qua_thuc_hien ? ` | Kết quả TH: ${t.ket_qua_thuc_hien}` : '';
+                    opt.value = `- Nhiệm vụ: ${tieuDe}${noiDung} (Hạn: ${t.thoi_han_hoan_thanh || 'Không rõ'}, Phụ trách: ${t.nguoi_chi_dao || ''})${ketQua}`;
+                    sel.appendChild(opt);
+                });
+                hasPopulatedTasks = true;
+            }
+        }
+    } catch (e) {
+        console.warn("Không thể lấy danh sách nhiệm vụ:", e);
+    }
+}
+
 async function aiSoanNoiDung(){
   const brief=document.getElementById("st_brief").value.trim()||document.getElementById("st_noidung").value.trim();
-  if(!brief){setStatus("st_status","err","Hãy nhập ý chính để AI soạn.");return;}
-  setStatus("st_status","load","Đang soạn nội dung bằng AI...");
+  const taskSel = document.getElementById("st_task_select");
+  const selectedTask = taskSel ? taskSel.value : "";
+
+  if(!brief && !selectedTask){setStatus("st_status","err","Hãy chọn nhiệm vụ hoặc nhập ý chính để AI soạn.");return;}
+  setStatus("st_status","load","Đang thu thập dữ liệu nhiệm vụ & soạn nội dung bằng AI...");
+  
+  let taskDataCtx = "";
+  if(selectedTask) {
+      taskDataCtx = "\nNHIỆM VỤ ĐƯỢC CHỌN ĐỂ SOẠN THẢO (Bắt buộc phải soạn theo nội dung này):\n" + selectedTask + "\n";
+  } else {
+      // Fallback: fetch all tasks as context if none is specifically selected
+      try {
+        if (window.API && window.API.tasks) {
+          const res = await window.API.tasks.getAll({});
+          const data = res.data;
+          if (Array.isArray(data) && data.length > 0) {
+              taskDataCtx = "\nDANH SÁCH NHIỆM VỤ HIỆN TẠI TỪ HỆ THỐNG (Tham khảo để soạn thảo):\n" + data.map(t => {
+                  const noiDung = t.noi_dung || t.noi_dung_chi_dao || '';
+                  const tieuDe = t.trich_yeu ? `${t.trich_yeu} - ` : '';
+                  const ketQua = t.ket_qua_thuc_hien ? ` | Kết quả TH: ${t.ket_qua_thuc_hien}` : '';
+                  return `- Nhiệm vụ: ${tieuDe}${noiDung} (Hạn: ${t.thoi_han_hoan_thanh || 'Không rõ'}, Phụ trách: ${t.nguoi_chi_dao || ''})${ketQua}`;
+              }).join('\n') + "\n";
+          }
+        }
+      } catch (e) {
+        console.warn("Không thể lấy danh sách nhiệm vụ:", e);
+      }
+  }
+
   const key=document.getElementById("st_loai").value;
-  const ctx=lastAnalysis?`KẾT QUẢ PHÂN TÍCH VĂN BẢN ĐẾN (CĂN CỨ để soạn — bám sát nội dung, 6 Rõ, mốc thời gian; không bịa thêm):
-"""
-${lastAnalysis}
-"""
-
-`:"";
-  const tctx=lastTaskCtx?`NGỮ CẢNH NHIỆM VỤ & VAI TRÒ (soạn ĐÚNG VAI TRÒ, bám sát 6 Rõ — KHÔNG bịa thêm; chọn loại VB, động từ chỉ đạo, kính ngữ và nơi nhận KHỚP vai trò của đơn vị):
-"""
-${lastTaskCtx}
-"""
-
-`:"";
+  const ctx=lastAnalysis?`KẾT QUẢ PHÂN TÍCH VĂN BẢN ĐẾN (CĂN CỨ để soạn — bám sát nội dung, 6 Rõ, mốc thời gian; không bịa thêm):\n"""\n${lastAnalysis}\n"""\n\n`:"";
+  const tctx=lastTaskCtx?`NGỮ CẢNH NHIỆM VỤ & VAI TRÒ (soạn ĐÚNG VAI TRÒ, bám sát 6 Rõ — KHÔNG bịa thêm; chọn loại VB, động từ chỉ đạo, kính ngữ và nơi nhận KHỚP vai trò của đơn vị):\n"""\n${lastTaskCtx}\n"""\n\n`:"";
   const u=`Loại văn bản: ${LOAI[key].ten}
 Trích yếu: ${document.getElementById("st_trichyeu").value}
 Người/nơi nhận (Kính gửi): ${document.getElementById("st_kinhgui").value}
 Hướng cấu trúc: ${LOAI_GUIDE[key]||""}
-${ctx}${tctx}Yêu cầu nội dung: ${brief}
+${ctx}${tctx}${taskDataCtx}Yêu cầu nội dung: ${brief}
 
 Soạn phần nội dung (thân) văn bản, đúng thể thức, đúng vai trò, đúng ngữ cảnh và đúng văn phong loại văn bản nêu trên.`;
   try{const r=await callAI(SYS_SOANTHAO,[{type:"text",text:u}],4096);document.getElementById("st_noidung").value=stripMd(r);renderVB();setStatus("st_status","ok","Đã soạn ✓ — kiểm tra bản xem trước (gợi ý: bấm ✅ Kiểm tra chất lượng trước khi trình ký).");}
@@ -1376,7 +1430,7 @@ function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new File
 /* ===== ĐĂNG NHẬP / ĐỊNH DANH NGƯỜI SOẠN ===== */
 /* Đưa hệ thống lên web (https) rồi dán Client ID Google vào đây để bật đăng nhập Google.
    Tạo Client ID miễn phí: Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web). */
-const AUTH={clientId:"",domain:"hcmdoet.edu.vn",require:true};
+const AUTH={clientId:"",domain:"hcmdoet.edu.vn",require:false};
 function authUser(){try{return JSON.parse(localStorage.getItem("vb_auth")||"null");}catch(e){return null;}}
 function authSet(u){localStorage.setItem("vb_auth",JSON.stringify(u));renderAuthBar();authErr("");authClose();}
 function authSignOut(){localStorage.removeItem("vb_auth");renderAuthBar();authOpen();}

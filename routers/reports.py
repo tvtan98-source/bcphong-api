@@ -82,7 +82,7 @@ def _build_report_payload(
     return payload
 
 
-@router.get("/")
+@router.get("")
 def get_reports(user: dict = Depends(verify_token)):
     reports = read_data('reports')
     if user.get('role') == 'LEADER':
@@ -90,7 +90,7 @@ def get_reports(user: dict = Depends(verify_token)):
     return reports
 
 
-@router.post("/")
+@router.post("")
 async def create_report(
     cycleId: str = Form(...),
     mainAgencyWorks: str = Form(""),

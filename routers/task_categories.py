@@ -10,11 +10,11 @@ router = APIRouter(prefix="/api/task-categories", tags=["task-categories"])
 class TaskCategoryCreate(BaseModel):
     name: str
 
-@router.get("/")
+@router.get("")
 def get_task_categories(user: dict = Depends(verify_token)):
     return read_data('task_categories')
 
-@router.post("/")
+@router.post("")
 def create_task_category(req: TaskCategoryCreate, user: dict = Depends(RequireRole(['ADMIN']))):
     categories = read_data('task_categories')
     max_id = max([int(c['id']) for c in categories] if categories else [0])

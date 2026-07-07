@@ -59,7 +59,7 @@ def _ensure_system_fields(fields: list) -> bool:
         fields.append(sf.copy())
     return True
 
-@router.get("/")
+@router.get("")
 def get_custom_fields(
     taskType: Optional[str] = None,
     fieldType: Optional[str] = None,
@@ -81,7 +81,7 @@ def get_custom_fields(
     # Trả về cả các field isHidden (Frontend sẽ tự ẩn trong form, nhưng có thể hiển thị trong trang quản lý nếu cần)
     return fields
 
-@router.post("/")
+@router.post("")
 def create_custom_field(req: CustomFieldCreate, user: dict = Depends(RequireRole(['ADMIN']))):
     fields = read_data('custom_fields')
     if _ensure_system_fields(fields):

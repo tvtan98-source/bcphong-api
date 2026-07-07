@@ -4,7 +4,7 @@ from middlewares.auth import verify_token, RequireRole
 
 router = APIRouter(prefix="/api/audit-logs", tags=["audit-logs"])
 
-@router.get("/")
+@router.get("")
 def get_audit_logs(
     user: dict = Depends(RequireRole(['ADMIN'])),
     page: int = Query(1, ge=1),

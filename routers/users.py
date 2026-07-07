@@ -81,13 +81,13 @@ class UserPasswordUpdate(BaseModel):
         return v
 
 
-@router.get("/")
+@router.get("")
 def get_users(user: dict = Depends(RequireRole(['ADMIN']))):
     users = read_data('users')
     return [_safe_user(u) for u in users]
 
 
-@router.post("/")
+@router.post("")
 def create_user(req: UserCreate, user: dict = Depends(RequireRole(['ADMIN']))):
     users = read_data('users')
 

@@ -112,8 +112,34 @@ Lưu ý quan trọng:
     except Exception as e:
         logger.error("[AI] ai_chat error for user %s: %s", user.get('id'), e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"Lỗi kết nối AI. Chi tiết: {str(e)}")
+import urllib.request
+import urllib.error
+import json
+from fastapi.responses import JSONResponse
 
+@router.post("/proxy-fetch")
+async def proxy_fetch(request: Request):
+    """Proxy HTTP requests to bypass browser CORS/Adblockers"""
+    data = await request.json()
+    url = data.get("url")
+    headers = data.get("headers", {})
+    body = data.get("body")
+    
+    req = urllib.request.Request(url, data=body.encode('utf-8') if body else None, headers=headers, method=data.get("method", "POST"))
+    try:
+        with urllib.request.urlopen(req) as response:
+            resp_body = response.read()
+            return JSONResponse(status_code=response.status, content=json.loads(resp_body))
+    except urllib.error.HTTPError as e:
+        resp_body = e.read()
+        try:
+            return JSONResponse(status_code=e.code, content=json.loads(resp_body))
+        except:
+            return JSONResponse(status_code=e.code, content={"error": resp_body.decode('utf-8')})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
+# Triggers hot-reload
 @router.post("/chat-report")
 @_limiter.limit("10/minute")
 async def ai_chat_report(request: Request, user: dict = Depends(verify_token)):

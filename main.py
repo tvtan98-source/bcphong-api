@@ -69,7 +69,7 @@ async def add_security_headers(request: Request, call_next):
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
         "img-src 'self' data: blob: https://f1.hcm.edu.vn https://via.placeholder.com; "
         "connect-src 'self'; "
-        "frame-src 'self' blob: data:; "
+        "frame-src * 'self' blob: data: https: http:; "
         "object-src 'self' blob: data:; "
         "frame-ancestors 'self';"
     )

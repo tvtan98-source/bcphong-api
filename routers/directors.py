@@ -12,11 +12,11 @@ class DirectorCreate(BaseModel):
     name: str
     title: str
 
-@router.get("/")
+@router.get("")
 def get_directors(user: dict = Depends(verify_token)):
     return read_data('directors')
 
-@router.post("/")
+@router.post("")
 def create_director(dir: DirectorCreate, user: dict = Depends(RequireRole(['ADMIN']))):
     directors = read_data('directors')
     new_dir = {

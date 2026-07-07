@@ -1,14 +1,16 @@
 import httpx
+import sys
+
+sys.stdout.reconfigure(encoding='utf-8')
 
 def run_test():
     client = httpx.Client(base_url="http://localhost:3000", follow_redirects=True)
-    res = client.post("/api/auth/login", json={"username": "admin", "password": "ChangeMe@2024!"})
+    res = client.post("/api/auth/login", json={"username": "admin", "password": "admin123"})
     print("Login:", res.status_code)
-    token = res.json().get("token")
-    if not token:
-        print("Failed to get token", res.text)
+    
+    if res.status_code != 200:
+        print("Failed to login", res.text)
         return
-    client.headers["Authorization"] = f"Bearer {token}"
 
     task_data = {
         "taskType": 1,

@@ -17,11 +17,11 @@ class CycleCreate(BaseModel):
 class CycleStatusUpdate(BaseModel):
     isActive: bool
 
-@router.get("/")
+@router.get("")
 def get_cycles(user: dict = Depends(verify_token)):
     return read_data('cycles')
 
-@router.post("/")
+@router.post("")
 def create_cycle(req: CycleCreate, user: dict = Depends(RequireRole(['ADMIN']))):
     cycles = read_data('cycles')
     new_cycle = {

@@ -12,11 +12,11 @@ class DepartmentCreate(BaseModel):
     name: str
     code: str
 
-@router.get("/")
+@router.get("")
 def get_departments(user: dict = Depends(verify_token)):
     return read_data('departments')
 
-@router.post("/")
+@router.post("")
 def create_department(dept: DepartmentCreate, user: dict = Depends(RequireRole(['ADMIN']))):
     departments = read_data('departments')
     new_dept = {

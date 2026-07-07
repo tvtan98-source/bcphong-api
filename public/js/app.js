@@ -754,7 +754,7 @@ class App {
             const tbody = document.getElementById('auto-backups-tbody');
             if (tbody) {
                 if (backups.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Chưa có bản sao lưu tự động nào</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Chưa có bản sao lưu nào</td></tr>';
                 } else {
                     tbody.innerHTML = backups.map(b => {
                         const date = new Date(b.createdAt).toLocaleString('vi-VN');
@@ -762,11 +762,15 @@ class App {
                         return `
                             <tr>
                                 <td>${b.name}</td>
+                                <td><span class="badge ${b.type === 'Tự động' ? 'badge-primary' : 'badge-warning'}">${b.type}</span></td>
                                 <td>${date}</td>
                                 <td>${size}</td>
-                                <td>
+                                <td style="display: flex; gap: 5px; justify-content: center;">
                                     <button class="btn-primary btn-sm" onclick="window.app.downloadAutoBackup('${b.name}')">
                                         <i class="fas fa-download"></i> Tải về
+                                    </button>
+                                    <button class="btn-danger btn-sm" onclick="window.app.deleteBackup('${b.name}')">
+                                        <i class="fas fa-trash"></i> Xóa
                                     </button>
                                 </td>
                             </tr>
@@ -807,6 +811,29 @@ class App {
             console.error(err);
             this.showToast('Không thể tải file sao lưu', 'error');
         });
+    }
+
+    async deleteBackup(filename) {
+        if (!confirm(`Bạn có chắc chắn muốn xóa bản sao lưu ${filename}? Hành động này không thể hoàn tác.`)) return;
+        
+        try {
+            const token = localStorage.getItem('token');
+            const res = await fetch(`/api/settings/auto-backups/${filename}`, {
+                method: 'DELETE',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            
+            if (!res.ok) {
+                const data = await res.json();
+                throw new Error(data.detail || 'Không thể xóa bản sao lưu');
+            }
+            
+            this.showToast('Đã xóa bản sao lưu thành công', 'success');
+            this.loadAutoBackups();
+        } catch (error) {
+            console.error(error);
+            this.showToast(error.message, 'error');
+        }
     }
 
     async loadDashboard() {
@@ -3386,38 +3413,26 @@ class App {
     }
 
     async backupData() {
-        if (!confirm('Hệ thống sẽ tiến hành đóng gói toàn bộ dữ liệu. Quá trình này có thể mất một chút thời gian. Bạn có chắc chắn muốn tiếp tục?')) return;
+        if (!confirm('Hệ thống sẽ tiến hành đóng gói toàn bộ dữ liệu thành một bản sao lưu mới trên server. Bạn có chắc chắn muốn tiếp tục?')) return;
         this.showToast('Đang tạo bản sao lưu, vui lòng đợi...', 'info');
         try {
             const token = localStorage.getItem('token');
             const response = await fetch('/api/settings/backup', {
-                method: 'GET',
+                method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }
             });
             
-            if (!response.ok) throw new Error('Không thể tải xuống bản sao lưu');
+            if (!response.ok) throw new Error('Không thể tạo bản sao lưu');
             
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = url;
-            // Content-Disposition might provide a filename, but we can default it
-            const contentDisposition = response.headers.get('Content-Disposition');
-            let filename = 'backup_data.zip';
-            if (contentDisposition && contentDisposition.includes('filename=')) {
-                filename = contentDisposition.split('filename=')[1].replace(/["']/g, '');
-            }
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            window.URL.revokeObjectURL(url);
-            this.showToast('Tải bản sao lưu thành công!', 'success');
+            const data = await response.json();
+            this.showToast(data.detail || 'Tạo bản sao lưu thành công!', 'success');
+            
+            this.loadAutoBackups();
         } catch (error) {
             console.error(error);
-            this.showToast('Có lỗi xảy ra khi sao lưu dữ liệu.', 'error');
+            this.showToast('Có lỗi xảy ra khi tạo sao lưu dữ liệu.', 'error');
         }
     }
     toggleAIChat(mode = 'task') {

@@ -138,7 +138,7 @@ def _parse_excel_field(field: str, val, all_departments: list, all_directors: li
 
     return val
 
-@router.get("/")
+@router.get("")
 def get_tasks(
     request: Request,
     taskType: Optional[str] = None,
@@ -188,7 +188,7 @@ def get_tasks(
         
     return tasks
 
-@router.post("/")
+@router.post("")
 async def create_task(request: Request, user: dict = Depends(RequireRole(['ADMIN']))):
     """
     Tạo nhiệm vụ mới. Chỉ các trường trong whitelist mới được accept

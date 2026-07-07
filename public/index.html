@@ -159,9 +159,6 @@
                             <h2 id="page-title" style="margin: 0;">Bảng điều khiển</h2>
                         </div>
                         <div style="display: flex; align-items: center; gap: 20px;">
-                            <button onclick="window.app.switchSection('drafting')" class="btn-primary glow-effect" style="padding: 8px 15px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;">
-                                <i class="fas fa-file-signature"></i> Soạn thảo văn bản
-                            </button>
                             <div class="current-time hidden-mobile" id="clock"
                                 style="color: var(--text-light); font-weight: 500;"></div>
 
@@ -909,22 +906,22 @@
                             <div class="glass-card mb-20" style="padding: 30px; max-width: 800px; margin: 0 auto;">
                                 <h2 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-database"></i>
                                     Sao lưu Hệ thống Thủ công</h2>
-                                <p class="text-sm text-light mb-15">Tải xuống toàn bộ dữ liệu cấu hình, báo cáo và tệp
-                                    đính kèm dưới dạng file nén (.zip).</p>
+                                <p class="text-sm text-light mb-15">Lưu trữ toàn bộ dữ liệu cấu hình, báo cáo và tệp
+                                    đính kèm thành một bản sao lưu mới trên server.</p>
                                 <button class="btn-success" onclick="window.app.backupData()"><i
                                         class="fas fa-download"></i> Tạo bản sao lưu ngay</button>
                             </div>
 
                             <div class="glass-card mb-20" style="padding: 30px; max-width: 800px; margin: 20px auto 0;">
                                 <h2 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-history"></i>
-                                    Lịch sử Sao lưu Tự động (Hàng tuần)</h2>
-                                <p class="text-sm text-light mb-15">Hệ thống tự động sao lưu vào lúc 02:00 sáng Chủ Nhật
-                                    hàng tuần (lưu tối đa 5 bản gần nhất).</p>
+                                    Lịch sử Sao lưu (Tự động & Thủ công)</h2>
+                                <p class="text-sm text-light mb-15">Danh sách các bản sao lưu được tạo tự động (mỗi cuối tuần) và thủ công. Hệ thống giữ tối đa 5 bản tự động gần nhất.</p>
                                 <div class="table-container">
                                     <table class="data-table">
                                         <thead>
                                             <tr>
                                                 <th>Tên File</th>
+                                                <th>Loại</th>
                                                 <th>Ngày tạo</th>
                                                 <th>Dung lượng</th>
                                                 <th>Thao tác</th>
@@ -1222,11 +1219,18 @@
 
               <!-- Box AI -->
               <div class="admin-ai-box">
-                <div class="aihd"><i class="fas fa-robot"></i> Hệ thống Trợ lý số / AI</div>
-                <div class="ai-input-group">
-                  <input id="st_brief" class="admin-input ai-input" placeholder="VD: triển khai NQ 57, giao 5 nhiệm vụ...">
-                  <button class="btn-admin-ai admin-btn" onclick="aiSoanNoiDung()"><i class="fas fa-cogs"></i> Soạn</button>
-                  <button class="btn-admin-ghost admin-btn" onclick="lamSachNoiDung()" title="Bóc bỏ dấu ** * # còn sót, đưa về đúng thể thức"><i class="fas fa-broom"></i> Làm sạch</button>
+                <div class="aihd" style="display:flex; justify-content:space-between; align-items:center;">
+                  <div><i class="fas fa-robot"></i> Hệ thống Trợ lý số / AI</div>
+                  <button onclick="if(typeof loadCfg==='function') loadCfg(); document.getElementById('ai-settings-modal').style.display='flex';" class="admin-btn btn-admin-ghost" style="padding: 2px 8px; font-size: 0.8em;"><i class="fas fa-cog"></i> Cài đặt AI</button>
+                </div>
+                <div class="ai-input-group" style="flex-direction: column; gap: 10px;">
+                  <input list="st_task_datalist" id="st_task_select" class="admin-input ai-input" style="width: 100%; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; padding: 10px; border-radius: 6px;" placeholder="🔍 Nhập từ khóa để tìm kiếm nhiệm vụ..." onfocus="populateTaskSelect()" autocomplete="off">
+                  <datalist id="st_task_datalist"></datalist>
+                  <div style="display: flex; gap: 10px; width: 100%;">
+                    <input id="st_brief" class="admin-input ai-input" style="flex: 1;" placeholder="VD: triển khai NQ 57, giao 5 nhiệm vụ...">
+                    <button class="btn-admin-ai admin-btn" onclick="aiSoanNoiDung()"><i class="fas fa-cogs"></i> Soạn</button>
+                    <button class="btn-admin-ghost admin-btn" onclick="lamSachNoiDung()" title="Bóc bỏ dấu ** * # còn sót, đưa về đúng thể thức"><i class="fas fa-broom"></i> Làm sạch</button>
+                  </div>
                 </div>
                 <div class="status" id="st_status"></div>
               </div>
@@ -1329,9 +1333,60 @@
                     </footer>
                 </main>
             </div>
+            
+            <!-- Floating Drafting Button -->
+            <button id="floating-draft-btn" onclick="window.app.switchSection('drafting')" class="floating-draft-btn glow-effect admin-only" title="Soạn thảo văn bản">
+                <i class="fas fa-file-signature"></i>
+                <span>Soạn thảo văn bản</span>
+            </button>
         </div>
 
         <!-- Modals -->
+        <div id="ai-settings-modal" class="modal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+            <div class="modal-content glass-modal" style="width: 600px; padding: 25px; border-radius: 12px; background: #fff;">
+                <h2 style="margin-top:0"><i class="fas fa-cog"></i> Kết nối mô hình AI (tùy chọn)</h2>
+                <p class="hint-text">Bật AI để tự động soạn thảo dựa trên kết quả nhiệm vụ. Bạn tự chọn mô hình & nhập API key của mình.</p>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                  <label>Nhà cung cấp mô hình</label>
+                  <select id="cfg_provider" class="admin-input" style="width: 100%;" onchange="if(typeof toggleProvider==='function') toggleProvider()">
+                    <option value="gemini">Google Gemini — có BẬC MIỄN PHÍ</option>
+                    <option value="claude">Anthropic Claude — trả phí (mạnh nhất)</option>
+                  </select>
+                </div>
+                
+                <div id="box_gemini" class="form-group" style="margin-bottom: 15px;">
+                  <label>Google AI Studio API key (miễn phí)</label>
+                  <input id="cfg_gkey" type="password" class="admin-input" style="width: 100%;" placeholder="AIza..." autocomplete="off">
+                  <label style="margin-top:10px; display:block;">Model Gemini</label>
+                  <select id="cfg_gmodel" class="admin-input" style="width: 100%;">
+                    <option value="gemini-2.0-flash">gemini-2.0-flash (khuyến nghị - model mới nhất)</option>
+                    <option value="gemini-2.0-pro-exp-02-05">gemini-2.0-pro (mạnh nhất - thử nghiệm)</option>
+                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                    <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                  </select>
+                  <p class="hint-text" style="margin-top:5px;">Lấy key MIỄN PHÍ tại <b>aistudio.google.com</b></p>
+                </div>
+                
+                <div id="box_claude" class="form-group" style="display:none; margin-bottom: 15px;">
+                  <label>Anthropic API key (trả phí)</label>
+                  <input id="cfg_ckey" type="password" class="admin-input" style="width: 100%;" placeholder="sk-ant-..." autocomplete="off">
+                  <label style="margin-top:10px; display:block;">Model Claude</label>
+                  <select id="cfg_cmodel" class="admin-input" style="width: 100%;">
+                    <option value="claude-sonnet-4-6">claude-sonnet-4-6 (Sonnet — cân bằng)</option>
+                    <option value="claude-opus-4-8">claude-opus-4-8 (Opus — đắt)</option>
+                  </select>
+                </div>
+                
+                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                    <span id="cfg_status" style="margin-right:auto; align-self:center; font-weight:bold;"></span>
+                    <button class="admin-btn btn-admin-ghost" onclick="if(typeof testCfg==='function') testCfg()">Kiểm tra kết nối</button>
+                    <button class="admin-btn btn-admin-primary" onclick="if(typeof saveCfg==='function') saveCfg(); document.getElementById('ai-settings-modal').style.display='none';">Lưu & Đóng</button>
+                    <button class="admin-btn btn-admin-ghost" onclick="document.getElementById('ai-settings-modal').style.display='none'">Hủy</button>
+                </div>
+            </div>
+        </div>
+
         <div id="report-modal" class="modal">
             <div class="modal-content glass-modal"
                 style="max-width: 960px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 95vh; border-radius: 20px; box-shadow: 0 25px 60px rgba(0,0,0,0.15);">
