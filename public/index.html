@@ -13,6 +13,88 @@
 </head>
 
 <body>
+    <!-- Global Page Loader -->
+    <style>
+        #global-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(255, 255, 255, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 99999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+            backdrop-filter: blur(5px);
+        }
+        #global-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loader-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .loader-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top-color: #0056b3; /* Primary color fallback */
+            border-bottom-color: #0056b3;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+        .loader-ring::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 4px solid transparent;
+            border-left-color: #f39c12; /* Accent color */
+            border-right-color: #f39c12;
+            border-radius: 50%;
+            animation: spin 1s linear infinite reverse;
+        }
+        .loader-logo {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            animation: pulse-logo 2s ease-in-out infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes pulse-logo {
+            0% { transform: scale(0.9); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.9; }
+        }
+    </style>
+    <div id="global-loader">
+        <div class="loader-wrapper">
+            <div class="loader-ring"></div>
+            <img src="https://f1.hcm.edu.vn/UploadImages/Config/hcmedu/Logo.png" alt="Loading Logo" class="loader-logo">
+        </div>
+    </div>
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                const loader = document.getElementById('global-loader');
+                if (loader) loader.classList.add('hidden');
+            }, 500); // 500ms delay for visual effect
+        });
+    </script>
     <div id="app">
         <!-- Login View -->
         <div id="login-view" class="view glass-container active">
@@ -134,6 +216,9 @@
 
                         <li data-target="documents" style="margin-top: 10px; font-weight: 700; color: var(--primary);">
                             <i class="fas fa-folder-open"></i> Quản lý Tài liệu
+                        </li>
+                        <li data-target="drafting" class="admin-only" style="margin-top: 10px; font-weight: 700; color: var(--primary);">
+                            <i class="fas fa-file-signature"></i> Soạn thảo văn bản
                         </li>
                         <li data-target="manual" style="margin-top: 10px;"><i class="fas fa-book"></i> Hướng dẫn sử dụng
                         </li>
@@ -474,67 +559,44 @@
                                     chỉ đạo, báo cáo của Sở Giáo dục và Đào tạo TP.HCM là giải pháp toàn diện giúp số
                                     hóa quy trình báo cáo, giao việc và tổng hợp dữ liệu giữa các phòng ban.</p>
 
-                                <h3 class="mt-20"><i class="fas fa-sign-in-alt text-primary"></i> 1. Đăng Nhập và Giao
-                                    Diện Chính</h3>
+                                <h3 class="mt-20"><i class="fas fa-sign-in-alt text-primary"></i> 1. Đăng Nhập và Giao Diện Chính</h3>
                                 <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
-                                    <li><strong>Đăng nhập:</strong> Truy cập hệ thống, nhập tên đăng nhập và mật khẩu.
-                                        Hệ thống phân quyền rõ ràng cho Quản trị viên (Admin) và Người dùng Phòng ban.
-                                    </li>
-                                    <li><strong>Đổi mật khẩu & Đăng xuất:</strong> Ở góc trên bên phải màn hình
-                                        (Topbar), nhấn vào biểu tượng <strong>Chìa khóa</strong> để đổi mật khẩu hoặc
-                                        biểu tượng <strong>Đăng xuất</strong> để thoát.</li>
+                                    <li><strong>Đăng nhập:</strong> Truy cập hệ thống bằng tên đăng nhập và mật khẩu được cấp. Hệ thống phân quyền rõ ràng giữa Quản trị viên (Admin) và Người dùng Phòng ban.</li>
+                                    <li><strong>Đổi mật khẩu & Đăng xuất:</strong> Trên thanh công cụ (Topbar) góc phải, nhấn vào biểu tượng <strong>Chìa khóa</strong> để thay đổi mật khẩu hoặc biểu tượng <strong>Đăng xuất</strong> để thoát phiên làm việc.</li>
                                 </ul>
 
-                                <h3 class="mt-20"><i class="fas fa-chart-pie text-primary"></i> 2. Bảng Điều Khiển
-                                    (Dashboard)</h3>
+                                <h3 class="mt-20"><i class="fas fa-chart-pie text-primary"></i> 2. Bảng Điều Khiển (Dashboard)</h3>
                                 <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
-                                    <li>Cung cấp cái nhìn tổng quan trực quan: thống kê tổng số báo cáo, biểu đồ tỷ lệ
-                                        hoàn thành, khối lượng nhiệm vụ.</li>
-                                    <li>Cho phép lọc xem biểu đồ thống kê theo Chu kỳ, theo Tháng, hoặc theo Phòng ban.
-                                    </li>
+                                    <li>Cung cấp cái nhìn tổng quan qua các biểu đồ trực quan về tỷ lệ hoàn thành báo cáo, khối lượng nhiệm vụ, tiến độ xử lý công việc.</li>
+                                    <li>Hỗ trợ bộ lọc nhanh theo Chu kỳ, theo Tháng, hoặc theo từng Phòng ban cụ thể.</li>
                                 </ul>
 
-                                <h3 class="mt-20"><i class="fas fa-file-alt text-primary"></i> 3. Phân Hệ Quản Lý Báo
-                                    Cáo</h3>
+                                <h3 class="mt-20"><i class="fas fa-chart-line text-primary"></i> 3. Quản Lý Báo Cáo</h3>
                                 <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
-                                    <li><strong>Tạo và Gửi báo cáo:</strong> Điền thông tin vào các trường dữ liệu, có
-                                        thể lưu nháp hoặc gửi duyệt.</li>
-                                    <li><strong>Phê duyệt (Lãnh đạo):</strong> Lãnh đạo có thể duyệt hoặc trả lại kèm lý
-                                        do. Khi duyệt, số liệu sẽ được chốt.</li>
-                                    <li><strong>Trợ lý AI Tổng hợp:</strong> Tự động tổng hợp báo cáo đã duyệt thành báo
-                                        cáo chung, chắt lọc nội dung thông minh.</li>
-                                    <li><strong>Xuất Báo Cáo:</strong> Cho phép xuất linh hoạt ra định dạng Word, Excel,
-                                        PDF.</li>
+                                    <li><strong>Danh sách báo cáo:</strong> Dành cho phòng ban cập nhật dữ liệu báo cáo, lưu nháp và nộp lên hệ thống theo chu kỳ.</li>
+                                    <li><strong>Quản lý Chu kỳ (Admin):</strong> Tạo lập các đợt báo cáo theo tuần, tháng, quý, năm để giao việc cho các phòng ban.</li>
+                                    <li><strong>Trợ lý Tổng hợp (Admin):</strong> Tự động thu thập và tổng hợp dữ liệu từ nhiều phòng ban thành một báo cáo chung. Hỗ trợ xuất file Word (chuẩn thể thức NĐ 30/2020), Excel, PDF.</li>
                                 </ul>
 
-                                <h3 class="mt-20"><i class="fas fa-tasks text-primary"></i> 4. Phân Hệ Quản Lý Nhiệm Vụ
-                                </h3>
-                                <ul style="line, line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
-                                    <li><strong>Danh sách nhiệm vụ:</strong> Thêm mới, sửa, xóa, theo dõi tiến độ. Hỗ
-                                        trợ import/export dữ liệu Excel.</li>
-                                    <li><strong>Trợ lý AI Nhiệm vụ:</strong> Tự động thu thập, phân loại tiến độ nhiệm
-                                        vụ.</li>
-                                    <li><strong>Cảnh báo:</strong> Có chuông thông báo nhiệm vụ sắp đến hạn hoặc trễ hạn
-                                        để xử lý kịp thời.</li>
-                                </ul>
-
-                                <h3 class="mt-20"><i class="fas fa-cogs text-primary"></i> 5. Quản Lý Danh Mục & Cấu
-                                    Hình (Admin)</h3>
+                                <h3 class="mt-20"><i class="fas fa-tasks text-primary"></i> 4. Quản Lý Nhiệm Vụ</h3>
                                 <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
-                                    <li>Quản lý Chu kỳ, Phòng ban, Người chỉ đạo và Người dùng.</li>
-                                    <li><strong>Cấu hình Trường động (Custom Fields):</strong> Khai báo linh hoạt các
-                                        trường dữ liệu cần thiết cho báo cáo/nhiệm vụ.</li>
-                                    <li>Thiết lập hệ thống, cấu hình nhãn báo cáo và sao lưu dữ liệu hệ thống.</li>
+                                    <li><strong>Danh sách Nhiệm vụ:</strong> Nơi theo dõi, cập nhật tiến độ công việc (trong hạn, trễ hạn). Hỗ trợ tải file Excel hàng loạt.</li>
+                                    <li><strong>Quản lý Loại Nhiệm vụ (Admin):</strong> Phân loại nhóm công việc, chỉ đạo để thuận tiện cho việc đánh giá và thống kê.</li>
+                                    <li><strong>Trợ lý tổng hợp nhiệm vụ (Admin):</strong> Chức năng kết xuất toàn bộ tiến độ, khó khăn, kiến nghị của các đơn vị. Tự động hỗ trợ xoay giấy khổ ngang (landscape) khi xuất Word để tối ưu hiển thị bảng biểu lớn.</li>
                                 </ul>
 
-                                <h3 class="mt-20"><i class="fas fa-folder-open text-primary"></i> 6. Quản Lý Tài Liệu
-                                </h3>
+                                <h3 class="mt-20"><i class="fas fa-tools text-primary"></i> 5. Cấu Hình Chung (Admin)</h3>
                                 <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
-                                    <li>Khu vực lưu trữ, chia sẻ văn bản, quyết định nội bộ. Hỗ trợ tính năng xem trước
-                                        (preview) và tải xuống trực tiếp.</li>
+                                    <li><strong>Danh mục nền tảng:</strong> Khai báo Danh mục Phòng ban, Danh mục Người chỉ đạo.</li>
+                                    <li><strong>Quản lý Người dùng:</strong> Tạo mới, phân quyền (Admin, Leader, User), reset mật khẩu.</li>
+                                    <li><strong>Quản lý Trường dữ liệu (Custom Fields):</strong> Định nghĩa các cột/trường thông tin động để ghép vào biểu mẫu báo cáo và nhiệm vụ khi cần thiết.</li>
+                                    <li><strong>Hệ thống:</strong> Tra cứu Lịch sử hệ thống (Audit Logs) để kiểm soát các tác động dữ liệu và thiết lập Sao lưu & Cài đặt hệ thống.</li>
                                 </ul>
 
-
+                                <h3 class="mt-20"><i class="fas fa-folder-open text-primary"></i> 6. Quản Lý Tài Liệu</h3>
+                                <ul style="line-height: 1.8; margin-left: 20px; font-size: 1.05rem;">
+                                    <li>Kho lưu trữ tập trung, dùng để chia sẻ biểu mẫu, quy định, văn bản chỉ đạo. Hỗ trợ người dùng xem trước tài liệu trực tiếp trên trình duyệt và tải xuống một cách nhanh chóng.</li>
+                                </ul>
                             </div>
                         </div>
 
@@ -1332,12 +1394,6 @@
                     </div>
                 </main>
             </div>
-            
-            <!-- Floating Drafting Button -->
-            <button id="floating-draft-btn" onclick="window.app.switchSection('drafting')" class="floating-draft-btn glow-effect admin-only" title="Soạn thảo văn bản">
-                <i class="fas fa-file-signature"></i>
-                <span>Soạn thảo văn bản</span>
-            </button>
         </div>
 
         <!-- Modals -->

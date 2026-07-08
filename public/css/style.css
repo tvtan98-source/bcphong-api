@@ -133,8 +133,7 @@ h3 {
     background-image: url('/images/trong_dong_bg.png');
     background-size: cover;
     background-repeat: no-repeat;
-    opacity: 0.15;
-    filter: sepia(100%) saturate(300%) hue-rotate(5deg) brightness(120%) contrast(80%);
+    opacity: 0.6;
     z-index: 0;
     pointer-events: none;
     border-radius: 50%;
@@ -2080,7 +2079,7 @@ footer.app {
     font-weight: 600;
     font-size: 0.9rem;
     z-index: 100;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -2100,7 +2099,7 @@ footer.app {
 .floating-draft-btn:hover {
     background: var(--primary-hover);
     transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
 /* ==========================================================================
@@ -2114,6 +2113,7 @@ footer.app {
 }
 
 @media (max-width: 768px) {
+
     /* Hide elements that are only for desktop */
     .hidden-mobile {
         display: none !important;
@@ -2137,7 +2137,7 @@ footer.app {
         flex-direction: column;
         align-items: flex-start !important;
     }
-    
+
     .main-header img.header-logo {
         width: 40px !important;
         height: 40px !important;
@@ -2161,13 +2161,14 @@ footer.app {
     /* Sidebar slide-in behavior */
     .sidebar {
         position: fixed;
-        left: -300px; /* Hide off-screen */
+        left: -300px;
+        /* Hide off-screen */
         top: 0;
         bottom: 0;
         width: 280px;
         height: 100vh;
         z-index: 1000;
-        box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
     }
 
     .sidebar.open {
@@ -2181,7 +2182,7 @@ footer.app {
         left: 0;
         right: 0;
         bottom: 0;
-        background: rgba(0,0,0,0.5);
+        background: rgba(0, 0, 0, 0.5);
         z-index: 999;
         backdrop-filter: blur(2px);
     }
@@ -2214,7 +2215,8 @@ footer.app {
     }
 
     /* Filters and Action Bars */
-    .action-bar, .filter-bar {
+    .action-bar,
+    .filter-bar {
         flex-direction: column;
         align-items: stretch !important;
         gap: 10px;
@@ -2233,12 +2235,14 @@ footer.app {
         width: 100%;
     }
 
-    .modern-select select, .modern-select input {
+    .modern-select select,
+    .modern-select input {
         width: 100%;
     }
 
     /* Charts grid */
-    .grid-1-2, .grid-2 {
+    .grid-1-2,
+    .grid-2 {
         display: flex;
         flex-direction: column;
         gap: 15px;
@@ -2251,7 +2255,8 @@ footer.app {
     }
 
     /* Table adjustments */
-    .data-table th, .data-table td {
+    .data-table th,
+    .data-table td {
         padding: 10px;
         font-size: 0.85rem;
     }

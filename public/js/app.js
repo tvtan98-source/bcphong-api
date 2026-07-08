@@ -463,6 +463,16 @@ class App {
 
     async checkDeadlineTasks() {
         try {
+            const parseTaskDate = (dStr) => {
+                if (!dStr) return null;
+                const p = dStr.split(/[-/]/);
+                if (p.length === 3) {
+                    if (p[0].length === 4) return new Date(p[0], p[1] - 1, p[2]);
+                    return new Date(p[2], p[1] - 1, p[0]);
+                }
+                return new Date(dStr);
+            };
+
             const res = await window.API.tasks.getAll({});
             const tasks = res.data;
             const now = new Date();
@@ -476,7 +486,8 @@ class App {
                 const taskDeadlineStr = t.thoi_han_hoan_thanh || t.thoi_han_yeu_cau;
                 if (!taskDeadlineStr) return false;
                 
-                const deadline = new Date(taskDeadlineStr);
+                const deadline = parseTaskDate(taskDeadlineStr);
+                if (isNaN(deadline.getTime())) return false; // Ensure valid date
                 return deadline <= threeDaysLater;
             });
             
@@ -512,8 +523,13 @@ class App {
                     const taskDeadlineStr = t.thoi_han_hoan_thanh || t.thoi_han_yeu_cau;
                     
                     if (taskDeadlineStr) {
-                        const dt = new Date(taskDeadlineStr);
-                        const dateStr = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+                        const dt = parseTaskDate(taskDeadlineStr);
+                        let dateStr = taskDeadlineStr;
+                        if (!isNaN(dt.getTime())) {
+                            dateStr = `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+                        } else {
+                            // If still invalid, just fallback to string
+                        }
                         const today = new Date();
                         today.setHours(0,0,0,0);
                         const deadline = new Date(dt);
@@ -531,7 +547,7 @@ class App {
                     html += `
                         <tr>
                             <td>
-                                <a href="#" onclick="window.app.viewTask('${t.id}'); document.getElementById('deadline-notification-modal').classList.remove('active'); return false;" style="color: var(--primary); text-decoration: none; font-weight: 500;" title="Nhấp để xem chi tiết">
+                                <a href="#" onclick="window.app.openTaskModal('${t.id}'); document.getElementById('deadline-notification-modal').classList.remove('active'); return false;" style="color: var(--primary); text-decoration: none; font-weight: 500;" title="Nhấp để cập nhật tiến độ/nội dung">
                                     ${taskName.length > 80 ? taskName.substring(0, 80) + '...' : taskName}
                                 </a>
                             </td>
