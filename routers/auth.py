@@ -76,6 +76,11 @@ def login(request: Request, req: LoginRequest, response: Response):
         logger.warning("[AUTH] Login failed for username: %s from IP: %s", req.username, get_remote_address(request))
         raise invalid_credentials_error
 
+    settings = read_data('settings')
+    if settings and settings.get('maintenanceMode', False) and user['role'] != 'ADMIN':
+        raise HTTPException(status_code=503, detail="MAINTENANCE_MODE")
+
+
     payload = {
         'id': user['id'],
         'role': user['role'],

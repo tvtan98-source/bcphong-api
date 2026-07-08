@@ -22,6 +22,7 @@ class SettingsUpdate(BaseModel):
     reportLabels: dict = {}
     hiddenFixedFields: list = []
     renamedFixedFields: dict = {}
+    maintenanceMode: bool = False
 
     @validator('reportLabels')
     def labels_not_empty(cls, v):
@@ -42,12 +43,15 @@ def get_settings(user: dict = Depends(verify_token)):
                 "digitalTransformationWorks": "IV. Công tác chuyển đổi số"
             },
             "hiddenFixedFields": [],
-            "renamedFixedFields": {}
+            "renamedFixedFields": {},
+            "maintenanceMode": False
         }
     if 'hiddenFixedFields' not in settings:
         settings['hiddenFixedFields'] = []
     if 'renamedFixedFields' not in settings:
         settings['renamedFixedFields'] = {}
+    if 'maintenanceMode' not in settings:
+        settings['maintenanceMode'] = False
     return settings
 
 
@@ -63,6 +67,8 @@ def update_settings(req: SettingsUpdate, user: dict = Depends(RequireRole(['ADMI
         settings['hiddenFixedFields'] = req.hiddenFixedFields
     if req.renamedFixedFields is not None:
         settings['renamedFixedFields'] = req.renamedFixedFields
+    if 'maintenanceMode' in req.model_dump():
+        settings['maintenanceMode'] = req.maintenanceMode
         
     write_data('settings', settings)
     return settings

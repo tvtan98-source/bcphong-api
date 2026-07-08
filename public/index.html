@@ -96,6 +96,65 @@
         });
     </script>
     <div id="app">
+        <!-- Maintenance View -->
+        <div id="maintenance-view" class="view hidden" style="flex-direction: column; justify-content: center; align-items: center; background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); position: relative; overflow: hidden; min-height: 100vh; width: 100%;">
+            
+            <!-- Animated background elements -->
+            <div style="position: absolute; top: -10%; left: -10%; width: 30vw; height: 30vw; background: rgba(0, 198, 255, 0.1); filter: blur(80px); border-radius: 50%; animation: floatBg 8s ease-in-out infinite;"></div>
+            <div style="position: absolute; bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(0, 114, 255, 0.1); filter: blur(100px); border-radius: 50%; animation: floatBg 10s ease-in-out infinite reverse;"></div>
+
+            <div class="glass-container" style="max-width: 600px; width: 90%; padding: 60px 40px; text-align: center; border-radius: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1); background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.05); z-index: 10;">
+                
+                <div class="maintenance-icon-wrapper" style="position: relative; display: inline-flex; justify-content: center; align-items: center; margin-bottom: 35px; width: 120px; height: 120px; border-radius: 50%; background: rgba(0, 198, 255, 0.05); box-shadow: inset 0 0 20px rgba(0, 198, 255, 0.1), 0 0 30px rgba(0, 198, 255, 0.1);">
+                    <div style="font-size: 60px; color: #00c6ff; text-shadow: 0 0 20px rgba(0, 198, 255, 0.4); animation: pulseGlow 2s infinite;">
+                        <i class="fas fa-cog" style="animation: spinSlow 8s linear infinite;"></i>
+                    </div>
+                    <div style="position: absolute; bottom: 10px; right: 10px; font-size: 30px; color: #0072ff; text-shadow: 0 0 15px rgba(0, 114, 255, 0.5);">
+                        <i class="fas fa-wrench" style="animation: wrenchWiggle 3s ease-in-out infinite;"></i>
+                    </div>
+                </div>
+
+                <h1 style="color: #ffffff; margin-bottom: 15px; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.5px; text-shadow: 0 4px 15px rgba(0,0,0,0.3);">Hệ thống đang bảo trì</h1>
+                
+                <p style="color: rgba(255,255,255,0.75); font-size: 1.1rem; line-height: 1.7; margin-bottom: 40px; font-weight: 400;">
+                    Chúng tôi đang tiến hành nâng cấp hệ thống để mang lại trải nghiệm tối ưu nhất. 
+                    <br>Vui lòng quay lại sau. Xin lỗi vì sự bất tiện này!
+                </p>
+                
+                <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="window.location.reload()" style="padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 0.95rem; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center;" onmouseover="this.style.background='rgba(255,255,255,0.15)'; this.style.transform='translateY(-2px)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)'">
+                        <i class="fas fa-sync-alt" style="margin-right: 8px;"></i> Tải lại
+                    </button>
+                    
+                    <button onclick="window.app.showLoginView()" style="padding: 12px 24px; border-radius: 30px; font-weight: 600; font-size: 0.95rem; border: none; background: linear-gradient(135deg, #00c6ff, #0072ff); color: white; cursor: pointer; box-shadow: 0 8px 20px rgba(0, 114, 255, 0.3); transition: all 0.3s ease; display: flex; align-items: center; justify-content: center;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 25px rgba(0, 114, 255, 0.4)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(0, 114, 255, 0.3)'">
+                        <i class="fas fa-user-shield" style="margin-right: 8px;"></i> Quản trị viên
+                    </button>
+                </div>
+            </div>
+            
+            <style>
+                @keyframes floatBg {
+                    0% { transform: translateY(0px) scale(1); }
+                    50% { transform: translateY(-30px) scale(1.05); }
+                    100% { transform: translateY(0px) scale(1); }
+                }
+                @keyframes spinSlow {
+                    100% { transform: rotate(360deg); }
+                }
+                @keyframes pulseGlow {
+                    0% { opacity: 0.8; transform: scale(1); }
+                    50% { opacity: 1; transform: scale(1.05); text-shadow: 0 0 30px rgba(0, 198, 255, 0.6); }
+                    100% { opacity: 0.8; transform: scale(1); }
+                }
+                @keyframes wrenchWiggle {
+                    0%, 100% { transform: rotate(0deg); }
+                    25% { transform: rotate(15deg); }
+                    50% { transform: rotate(0deg); }
+                    75% { transform: rotate(-15deg); }
+                }
+            </style>
+        </div>
+
         <!-- Login View -->
         <div id="login-view" class="view glass-container active">
             <div class="login-box">
@@ -965,7 +1024,21 @@
 
                         <!-- Settings Section -->
                         <div id="section-settings" class="section hidden admin-only">
+                            <!-- Maintenance Mode Section -->
                             <div class="glass-card mb-20" style="padding: 30px; max-width: 800px; margin: 0 auto;">
+                                <h2 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-tools"></i>
+                                    Chế độ Bảo trì Hệ thống</h2>
+                                <p class="text-sm text-light mb-15">Khi bật chế độ bảo trì, chỉ có Admin mới có thể truy cập hệ thống. Các người dùng khác sẽ nhận được thông báo hệ thống đang bảo trì.</p>
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <label class="switch">
+                                        <input type="checkbox" id="setting-maintenance-mode" onchange="window.app.toggleMaintenanceMode(this.checked)">
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <span id="maintenance-mode-status" style="font-weight: 500;">Đang tắt</span>
+                                </div>
+                            </div>
+
+                            <div class="glass-card mb-20" style="padding: 30px; max-width: 800px; margin: 20px auto 0;">
                                 <h2 style="margin-bottom: 20px; color: var(--primary);"><i class="fas fa-database"></i>
                                     Sao lưu Hệ thống Thủ công</h2>
                                 <p class="text-sm text-light mb-15">Lưu trữ toàn bộ dữ liệu cấu hình, báo cáo và tệp
@@ -2024,6 +2097,27 @@
                     onkeypress="if(event.key === 'Enter') window.app.sendAIChat()">
                 <button id="ai-chat-send" class="btn-primary" onclick="window.app.sendAIChat()"><i
                         class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance Login Popup Modal -->
+    <div id="custom-maintenance-modal" class="modal hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 32, 39, 0.85); backdrop-filter: blur(8px); z-index: 9999; display: none; justify-content: center; align-items: center;">
+        <div class="modal-content" style="max-width: 450px; width: 90%; text-align: center; border-radius: 20px; overflow: hidden; padding: 0; background: #fff; box-shadow: 0 25px 50px rgba(0,0,0,0.3); animation: slideUp 0.4s ease-out;">
+            <div style="background: linear-gradient(135deg, #00c6ff, #0072ff); padding: 40px 20px; color: white; position: relative;">
+                <div style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 24px; opacity: 0.8;" onclick="document.getElementById('custom-maintenance-modal').style.display='none'">&times;</div>
+                <div style="font-size: 50px; margin-bottom: 15px; text-shadow: 0 0 15px rgba(255,255,255,0.4);">
+                    <i class="fas fa-tools" style="animation: wrenchWiggle 3s infinite;"></i>
+                </div>
+                <h2 style="margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.5px;">Hệ thống đang bảo trì</h2>
+            </div>
+            <div style="padding: 30px 25px;">
+                <p style="color: #4a5568; font-size: 1.05rem; line-height: 1.6; margin-bottom: 25px;">
+                    Chúng tôi đang tiến hành nâng cấp hệ thống để mang lại trải nghiệm tối ưu nhất.<br><br>Hiện tại, chỉ <strong>Quản trị viên</strong> mới có quyền truy cập. Xin lỗi vì sự bất tiện này!
+                </p>
+                <button onclick="document.getElementById('custom-maintenance-modal').style.display='none'" style="background: linear-gradient(135deg, #00c6ff, #0072ff); border: none; padding: 12px 30px; border-radius: 30px; color: white; font-weight: 600; font-size: 1rem; width: 100%; cursor: pointer; box-shadow: 0 8px 15px rgba(0, 114, 255, 0.2); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 12px 20px rgba(0, 114, 255, 0.3)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 15px rgba(0, 114, 255, 0.2)'">
+                    Đã hiểu
+                </button>
             </div>
         </div>
     </div>

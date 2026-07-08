@@ -66,7 +66,10 @@ class App {
                 this.showMainView();
                 await this.loadInitialData();
             } catch (err) {
-                const msg = (err.response && err.response.data && (err.response.data.detail || err.response.data.error)) || 'Đăng nhập thất bại. Vui lòng thử lại.';
+                let msg = (err.response && err.response.data && (err.response.data.detail || err.response.data.error)) || 'Đăng nhập thất bại. Vui lòng thử lại.';
+                if (msg === "MAINTENANCE_MODE") {
+                    msg = "Hệ thống đang bảo trì. thầy/ cô vui lòng quay lại sau.";
+                }
                 document.getElementById('login-error').innerText = msg;
             }
         });
@@ -664,6 +667,37 @@ class App {
         
         const typeSelect = document.getElementById('setting-report-type');
         if (typeSelect) this.loadSettingsFormForType(typeSelect.value);
+
+        // Update maintenance mode UI
+        const maintenanceCheckbox = document.getElementById('setting-maintenance-mode');
+        const maintenanceStatus = document.getElementById('maintenance-mode-status');
+        if (maintenanceCheckbox && maintenanceStatus) {
+            const isMaintenance = this.settings && this.settings.maintenanceMode;
+            maintenanceCheckbox.checked = !!isMaintenance;
+            maintenanceStatus.innerText = isMaintenance ? 'Đang bật' : 'Đang tắt';
+            maintenanceStatus.style.color = isMaintenance ? 'var(--danger)' : 'var(--text-light)';
+        }
+    }
+
+    async toggleMaintenanceMode(isMaintenance) {
+        try {
+            await window.API.settings.update({ maintenanceMode: isMaintenance });
+            this.settings.maintenanceMode = isMaintenance;
+            
+            const maintenanceStatus = document.getElementById('maintenance-mode-status');
+            if (maintenanceStatus) {
+                maintenanceStatus.innerText = isMaintenance ? 'Đang bật' : 'Đang tắt';
+                maintenanceStatus.style.color = isMaintenance ? 'var(--danger)' : 'var(--text-light)';
+            }
+            this.showToast(`Đã ${isMaintenance ? 'bật' : 'tắt'} chế độ bảo trì hệ thống`, isMaintenance ? 'warning' : 'success');
+        } catch (err) {
+            this.showToast('Không thể cập nhật chế độ bảo trì', 'error');
+            // Revert checkbox
+            const maintenanceCheckbox = document.getElementById('setting-maintenance-mode');
+            if (maintenanceCheckbox) {
+                maintenanceCheckbox.checked = !isMaintenance;
+            }
+        }
     }
 
     async switchSection(target) {
@@ -2984,14 +3018,40 @@ class App {
         document.getElementById('view-task-modal').classList.add('active');
     }
 
-    openTaskModal(id = null) {
+    async openTaskModal(id = null) {
+        if (!this.customFields) {
+            try {
+                const cfRes = await window.API.customFields.getAll();
+                this.customFields = cfRes.data;
+            } catch(e) { this.customFields = []; }
+        }
+
         document.getElementById('task-form').reset();
         document.getElementById('task-id').value = id ? id : '';
         const modalTitle = document.getElementById('task-modal-title');
         if (modalTitle) {
             modalTitle.innerText = id ? 'Cập nhật Nhiệm vụ' : 'Thêm mới Nhiệm vụ';
         }
-        const type = document.getElementById('filter-task-type').value || "1";
+        
+        let task = null;
+        if (id) {
+            if (this.tasks) task = this.tasks.find(t => t.id === id);
+            if (!task) {
+                try {
+                    const res = await window.API.tasks.getAll({});
+                    task = res.data.find(t => t.id === id);
+                } catch(e) {}
+            }
+        }
+        
+        let type = "1";
+        if (task && task.taskType) {
+            type = String(task.taskType);
+        } else {
+            const fType = document.getElementById('filter-task-type');
+            type = (fType && fType.value) ? fType.value : "1";
+        }
+        
         const container = document.getElementById('task-standard-fields');
         
         const generateProgressSelector = () => `
@@ -3104,9 +3164,7 @@ class App {
         }
         
         // Populate data if edit
-        let task = null;
-        if (id) {
-            task = this.tasks.find(t => t.id === id);
+        if (id && task) {
             document.getElementById('task-id').value = id;
             
             // Map inputs

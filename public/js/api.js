@@ -28,6 +28,15 @@ const request = async (url, options = {}) => {
             if (response.status === 401 && window.app && window.app.user) {
                 window.app.logout();
             }
+            if (response.status === 503 && data && data.detail === "MAINTENANCE_MODE") {
+                if (window.app && window.app.user) {
+                    window.app.logout();
+                    const maintenanceModal = document.getElementById('custom-maintenance-modal');
+                    if (maintenanceModal) {
+                        maintenanceModal.style.display = 'flex';
+                    }
+                }
+            }
             throw { response: { data, status: response.status } };
         }
 

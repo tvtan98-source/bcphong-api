@@ -9,9 +9,11 @@ from fastapi.responses import FileResponse, JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
+import jwt
 
-from data.db import init_db
+from data.db import init_db, read_data
 from services.backup_service import init_backup_cron
+from middlewares.auth import SECRET_KEY, VALID_ALGORITHMS
 from routers import (
     auth, users, departments, reports, cycles, dashboard,
     tasks, customFields, task_categories, report_custom_fields,
@@ -78,6 +80,29 @@ async def add_security_headers(request: Request, call_next):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
+@app.middleware("http")
+async def maintenance_middleware(request: Request, call_next):
+    if request.url.path.startswith("/api/"):
+        settings = read_data('settings')
+        if settings and settings.get('maintenanceMode', False):
+            allowed_paths = ["/api/auth/login", "/api/settings", "/api/status"]
+            if request.url.path not in allowed_paths:
+                token = request.cookies.get('token')
+                if not token:
+                    auth_header = request.headers.get('Authorization')
+                    if auth_header and auth_header.startswith('Bearer '):
+                        token = auth_header.split(' ', 1)[1]
+                is_admin = False
+                if token:
+                    try:
+                        decoded = jwt.decode(token, SECRET_KEY, algorithms=VALID_ALGORITHMS)
+                        if decoded.get('role') == 'ADMIN':
+                            is_admin = True
+                    except:
+                        pass
+                if not is_admin:
+                    return JSONResponse(status_code=503, content={"detail": "MAINTENANCE_MODE"})
+    return await call_next(request)
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
 _raw_origins = os.environ.get("ALLOWED_ORIGINS", "http://localhost:3000")
@@ -109,6 +134,12 @@ app.include_router(ai.router)
 app.include_router(documents.router)
 app.include_router(audit_logs.router)
 
+
+@app.get("/api/status")
+def get_system_status():
+    settings = read_data('settings')
+    is_maintenance = settings.get('maintenanceMode', False) if settings else False
+    return {"maintenanceMode": is_maintenance}
 
 # ─── SPA Fallback (404 handler) ───────────────────────────────────────────────
 @app.exception_handler(404)
