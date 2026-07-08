@@ -3060,7 +3060,7 @@ class App {
                 <input type="hidden" id="t-tien_do_thuc_hien" class="user-ctrl" value="1">
                 <div class="progress-selector-cards">
                     <div class="progress-card info active" data-val="1" onclick="window.app.selectProgressCard(this)">
-                        <i class="fas fa-spinner fa-spin"></i>
+                        <i class="fas fa-play-circle"></i>
                         <div><b>Đang thực hiện</b><br><span>Trong hạn</span></div>
                     </div>
                     <div class="progress-card danger" data-val="2" onclick="window.app.selectProgressCard(this)">
