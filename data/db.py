@@ -18,43 +18,85 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 # Global lock để tránh race condition khi nhiều request đồng thời write
 _write_lock = threading.Lock()
 
+import copy
+import concurrent.futures
+
+# In-memory cache
+_cache = {}
+# Single-thread executor để đảm bảo các file write vào đĩa tuần tự, không dẫm đạp lên nhau
+_disk_writer = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+
 
 def get_file_path(model_name: str) -> str:
     return os.path.join(DATA_DIR, f"{model_name}.json")
 
 
+def _read_from_disk(model_name: str):
+    file_path = get_file_path(model_name)
+    if not os.path.exists(file_path):
+        return [] if model_name != 'settings' else {"reportLabels": {}}
+    with open(file_path, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+
 def read_data(model_name: str) -> list:
+    global _cache
+    # Lấy từ cache nếu có (trả về bản sao để tránh bị chỉnh sửa ngoài ý muốn)
+    if model_name in _cache:
+        return copy.deepcopy(_cache[model_name])
+        
+    with _write_lock:
+        if model_name in _cache:
+            return copy.deepcopy(_cache[model_name])
+            
+        try:
+            data = _read_from_disk(model_name)
+            _cache[model_name] = data
+            return copy.deepcopy(data)
+        except Exception as e:
+            logger.error("[DB] Error reading data for '%s': %s", model_name, e, exc_info=True)
+            return [] if model_name != 'settings' else {"reportLabels": {}}
+
+
+def _write_to_disk(file_path: str, data):
     try:
-        file_path = get_file_path(model_name)
-        if not os.path.exists(file_path):
-            return []
-        with open(file_path, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        with open(file_path, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
     except Exception as e:
-        logger.error("[DB] Error reading data for '%s': %s", model_name, e, exc_info=True)
-        return []
+        logger.error("[DB] Error writing to disk: %s", e, exc_info=True)
 
 
 def write_data(model_name: str, data: list) -> None:
+    global _cache
     try:
         file_path = get_file_path(model_name)
         with _write_lock:
-            with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
+            # Cập nhật cache ngay lập tức
+            data_copy = copy.deepcopy(data)
+            _cache[model_name] = data_copy
+            
+            # Đẩy việc ghi đĩa vào hàng đợi background (không block event loop)
+            _disk_writer.submit(_write_to_disk, file_path, data_copy)
     except Exception as e:
         logger.error("[DB] Error writing data for '%s': %s", model_name, e, exc_info=True)
 
 
 def append_data(model_name: str, item: dict) -> None:
-    with _write_lock:
-        data = read_data(model_name)
-        data.append(item)
+    global _cache
+    try:
         file_path = get_file_path(model_name)
-        try:
-            with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-        except Exception as e:
-            logger.error("[DB] Error appending data for '%s': %s", model_name, e, exc_info=True)
+        with _write_lock:
+            if model_name not in _cache:
+                _cache[model_name] = _read_from_disk(model_name)
+            
+            # Cập nhật cache
+            _cache[model_name].append(copy.deepcopy(item))
+            data_copy = copy.deepcopy(_cache[model_name])
+            
+            # Đẩy việc ghi đĩa vào hàng đợi background
+            _disk_writer.submit(_write_to_disk, file_path, data_copy)
+    except Exception as e:
+        logger.error("[DB] Error appending data for '%s': %s", model_name, e, exc_info=True)
 
 
 def init_db() -> None:

@@ -528,21 +528,21 @@ def synthesize_tasks(
     if format == 'nd30':
         header_html = """        <tr>
             <td style="width: 40%; text-align: center; vertical-align: top; border: none;">
-                <span style="font-size: 13pt;">ỦY BAN NHÂN DÂN</span><br>
-                <span style="font-size: 13pt;">THÀNH PHỐ HỒ CHÍ MINH</span><br>
+                <span style="font-size: 12pt;">ỦY BAN NHÂN DÂN</span><br>
+                <span style="font-size: 12pt;">THÀNH PHỐ HỒ CHÍ MINH</span><br>
                 <strong style="font-size: 13pt;">SỞ GIÁO DỤC VÀ ĐÀO TẠO</strong><br>
-                <hr width="120" align="center" style="width: 120px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">
+                <hr width="80" align="center" style="width: 80px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">
             </td>
             <td style="width: 60%; text-align: center; vertical-align: top; border: none;">
                 <strong style="font-size: 13pt;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong><br>
                 <strong style="font-size: 14pt;">Độc lập - Tự do - Hạnh phúc</strong><br>
-                <hr width="200" align="center" style="width: 200px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">
+                <hr width="160" align="center" style="width: 160px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">
             </td>
         </tr>
         <tr>
             <td style="text-align: center; vertical-align: top; border: none;">
                 <br>
-                Số: ....../BC-SGDĐT
+                <span style="font-size: 13pt;">Số: ....../BC-SGDĐT</span>
             </td>
             <td style="text-align: center; vertical-align: top; border: none;">
                 <br>
@@ -589,9 +589,17 @@ def synthesize_tasks(
             timeTitle = f"Tháng {parts[1]}/{parts[0]}"
 
     html += '<div style="text-align: center; margin: 30px 0;">'
-    html += '<strong style="font-size: 14pt;">BÁO CÁO TỔNG HỢP NHIỆM VỤ</strong><br>'
-    if timeTitle:
-        html += f'<i style="font-size: 14pt;">({timeTitle})</i>'
+    if format == 'nd30':
+        html += '<strong style="font-size: 14pt;">BÁO CÁO</strong><br>'
+        if timeTitle:
+            html += f'<strong style="font-size: 14pt;">Tổng hợp nhiệm vụ {timeTitle}</strong>'
+        else:
+            html += '<strong style="font-size: 14pt;">Tổng hợp nhiệm vụ</strong>'
+        html += '<hr width="60" align="center" style="width: 60px; border: 0; border-top: 1.5px solid black; margin: 5px auto 0;">'
+    else:
+        html += '<strong style="font-size: 14pt;">BÁO CÁO TỔNG HỢP NHIỆM VỤ</strong><br>'
+        if timeTitle:
+            html += f'<i style="font-size: 14pt;">({timeTitle})</i>'
     html += '</div>'
 
     if len(tasks) == 0:
@@ -610,8 +618,23 @@ def synthesize_tasks(
 
     progressOrder = ['1', '2', '3', '4']
 
-    html += '<h3 style="color: #2c3e50; margin-top: 20px; margin-bottom: 15px; border-left: 4px solid #f39c12; padding-left: 10px;">I. BẢNG TỔNG HỢP SỐ LƯỢNG</h3>'
-    html += '''<table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+    if format == 'nd30':
+        html += '<h3 style="font-size: 14pt; margin-top: 20px; margin-bottom: 15px; font-weight: bold;">I. BẢNG TỔNG HỢP SỐ LƯỢNG</h3>'
+        html += '''<table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 13pt; border: 1px solid black;">
+        <thead>
+            <tr>
+                <th style="border: 1px solid black; padding: 10px; text-align: center;">Phòng ban</th>
+                <th style="border: 1px solid black; padding: 10px; text-align: center;">Đang thực hiện<br><small style="font-weight: normal;">(Trong hạn)</small></th>
+                <th style="border: 1px solid black; padding: 10px; text-align: center;">Đang thực hiện<br><small style="font-weight: normal;">(Trễ hạn)</small></th>
+                <th style="border: 1px solid black; padding: 10px; text-align: center;">Hoàn thành<br><small style="font-weight: normal;">(Đúng hạn)</small></th>
+                <th style="border: 1px solid black; padding: 10px; text-align: center;">Hoàn thành<br><small style="font-weight: normal;">(Trễ hạn)</small></th>
+                <th style="border: 1px solid black; padding: 10px; text-align: center;">Tổng số</th>
+            </tr>
+        </thead>
+        <tbody>'''
+    else:
+        html += '<h3 style="color: #2c3e50; margin-top: 20px; margin-bottom: 15px; border-left: 4px solid #f39c12; padding-left: 10px;">I. BẢNG TỔNG HỢP SỐ LƯỢNG</h3>'
+        html += '''<table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
         <thead>
             <tr style="background-color: #f8f9fa;">
                 <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Phòng ban</th>
@@ -639,29 +662,56 @@ def synthesize_tasks(
         for k in counts: totals[k] += counts[k]
         totals['all'] += rowTotal
         
+        if format == 'nd30':
+            html += f'''
+                <tr>
+                    <td style="border: 1px solid black; padding: 8px; font-weight: bold;">{deptGroup['name']}</td>
+                    <td style="border: 1px solid black; padding: 8px; text-align: center;">{counts['1'] if counts['1'] > 0 else '-'}</td>
+                    <td style="border: 1px solid black; padding: 8px; text-align: center; font-weight: {'bold' if counts['2'] > 0 else 'normal'};">{counts['2'] if counts['2'] > 0 else '-'}</td>
+                    <td style="border: 1px solid black; padding: 8px; text-align: center;">{counts['3'] if counts['3'] > 0 else '-'}</td>
+                    <td style="border: 1px solid black; padding: 8px; text-align: center; font-weight: {'bold' if counts['4'] > 0 else 'normal'};">{counts['4'] if counts['4'] > 0 else '-'}</td>
+                    <td style="border: 1px solid black; padding: 8px; text-align: center; font-weight: bold;">{rowTotal}</td>
+                </tr>
+            '''
+        else:
+            html += f'''
+                <tr>
+                    <td style="border: 1px solid #ddd; padding: 10px; font-weight: bold; color: #2b579a;">{deptGroup['name']}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">{counts['1'] if counts['1'] > 0 else '-'}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center; color: {'#e74c3c' if counts['2'] > 0 else 'inherit'}; font-weight: {'bold' if counts['2'] > 0 else 'normal'};">{counts['2'] if counts['2'] > 0 else '-'}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">{counts['3'] if counts['3'] > 0 else '-'}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center; color: {'#f39c12' if counts['4'] > 0 else 'inherit'}; font-weight: {'bold' if counts['4'] > 0 else 'normal'};">{counts['4'] if counts['4'] > 0 else '-'}</td>
+                    <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold;">{rowTotal}</td>
+                </tr>
+            '''
+
+    if format == 'nd30':
         html += f'''
-            <tr>
-                <td style="border: 1px solid #ddd; padding: 10px; font-weight: bold; color: #2b579a;">{deptGroup['name']}</td>
-                <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">{counts['1'] if counts['1'] > 0 else '-'}</td>
-                <td style="border: 1px solid #ddd; padding: 10px; text-align: center; color: {'#e74c3c' if counts['2'] > 0 else 'inherit'}; font-weight: {'bold' if counts['2'] > 0 else 'normal'};">{counts['2'] if counts['2'] > 0 else '-'}</td>
-                <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">{counts['3'] if counts['3'] > 0 else '-'}</td>
-                <td style="border: 1px solid #ddd; padding: 10px; text-align: center; color: {'#f39c12' if counts['4'] > 0 else 'inherit'}; font-weight: {'bold' if counts['4'] > 0 else 'normal'};">{counts['4'] if counts['4'] > 0 else '-'}</td>
-                <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold;">{rowTotal}</td>
+            <tr style="font-weight: bold;">
+                <td style="border: 1px solid black; padding: 8px; text-align: center;">TỔNG CỘNG TOÀN CƠ QUAN:</td>
+                <td style="border: 1px solid black; padding: 8px; text-align: center;">{totals['1']}</td>
+                <td style="border: 1px solid black; padding: 8px; text-align: center;">{totals['2']}</td>
+                <td style="border: 1px solid black; padding: 8px; text-align: center;">{totals['3']}</td>
+                <td style="border: 1px solid black; padding: 8px; text-align: center;">{totals['4']}</td>
+                <td style="border: 1px solid black; padding: 8px; text-align: center;">{totals['all']}</td>
             </tr>
-        '''
+        </tbody></table>'''
+        html += '<div class="landscape-section-break"></div>'
+        html += '<h3 style="font-size: 14pt; margin-top: 30px; margin-bottom: 15px; font-weight: bold;">II. CHI TIẾT NHIỆM VỤ TỪNG PHÒNG BAN</h3>'
+    else:
+        html += f'''
+            <tr style="background-color: #f1f3f5; font-weight: bold;">
+                <td style="border: 1px solid #ddd; padding: 12px; text-align: right;">Tổng cộng toàn cơ quan:</td>
+                <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #3498db; font-size: 16px;">{totals['1']}</td>
+                <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #e74c3c; font-size: 16px;">{totals['2']}</td>
+                <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #2ecc71; font-size: 16px;">{totals['3']}</td>
+                <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #f39c12; font-size: 16px;">{totals['4']}</td>
+                <td style="border: 1px solid #ddd; padding: 12px; text-align: center; font-size: 16px;">{totals['all']}</td>
+            </tr>
+        </tbody></table>'''
+        html += '<div class="landscape-section-break"></div>'
+        html += '<h3 style="color: #2c3e50; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #3498db; padding-left: 10px;">II. CHI TIẾT NHIỆM VỤ TỪNG PHÒNG BAN</h3>'
 
-    html += f'''
-        <tr style="background-color: #f1f3f5; font-weight: bold;">
-            <td style="border: 1px solid #ddd; padding: 12px; text-align: right;">Tổng cộng toàn cơ quan:</td>
-            <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #3498db; font-size: 16px;">{totals['1']}</td>
-            <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #e74c3c; font-size: 16px;">{totals['2']}</td>
-            <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #2ecc71; font-size: 16px;">{totals['3']}</td>
-            <td style="border: 1px solid #ddd; padding: 12px; text-align: center; color: #f39c12; font-size: 16px;">{totals['4']}</td>
-            <td style="border: 1px solid #ddd; padding: 12px; text-align: center; font-size: 16px;">{totals['all']}</td>
-        </tr>
-    </tbody></table>'''
-
-    html += '<h3 style="color: #2c3e50; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #3498db; padding-left: 10px;">II. CHI TIẾT NHIỆM VỤ TỪNG PHÒNG BAN</h3>'
 
     def format_d2(d):
         try: return datetime.fromisoformat(d.replace('Z', '+00:00')).strftime('%d/%m/%Y')
@@ -689,7 +739,7 @@ def synthesize_tasks(
                 else:
                     tasksByDeptForType['unknown']['tasks'].append(t)
 
-            html += f'<h4 style="color: #2c3e50; margin-top: 20px; margin-bottom: 10px; font-weight: bold; text-decoration: underline;">{catName}</h4>'
+            html += f'<h4 style="margin-top: 20px; margin-bottom: 10px; font-weight: bold; text-decoration: underline;">{catName}</h4>'
             
             if ttype == '3':
                 html += '''
@@ -813,14 +863,14 @@ def synthesize_tasks(
                         <tr>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{stt_dept}.{stt_task}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{thang_thuc_hien}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{noidung}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{thong_bao_kl}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{nguoi}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{noidung}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{thong_bao_kl}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: left;">{nguoi}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{han}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{phong_chu_tri}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{tiendo}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{so_vb}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{ghichu}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{ghichu}</td>
                         </tr>
                         '''
                     else:
@@ -841,14 +891,14 @@ def synthesize_tasks(
                         html += f'''
                         <tr>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{stt_dept}.{stt_task}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{so_phat_hanh}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{trich_yeu}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{noidung}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{nguoi}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: center;">{so_phat_hanh}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{trich_yeu}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{noidung}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: left;">{nguoi}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{han}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{ketqua}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{ketqua}</td>
                             <td style="padding: 8px; text-align: center; border: 1px solid black;">{tiendo}</td>
-                            <td style="padding: 8px; border: 1px solid black;">{ghichu}</td>
+                            <td style="padding: 8px; border: 1px solid black; text-align: justify;">{ghichu}</td>
                         </tr>
                         '''
             html += '''
@@ -888,23 +938,45 @@ def synthesize_tasks(
                         '''
                     html += '</div>'
 
-    html += """
-    <table style="width: 100%; border-collapse: collapse; margin-top: 40px; border: none;">
-        <tr>
-            <td style="width: 50%; vertical-align: top; border: none; padding-right: 20px;">
-                <i style="font-size: 12pt; font-weight: bold;">Nơi nhận:</i><br>
-                <span style="font-size: 11pt;">
-                - Như trên;<br>
-                - Lưu: VT.
-                </span>
-            </td>
-            <td style="width: 50%; text-align: center; vertical-align: top; border: none;">
-                <strong style="font-size: 14pt;">THỦ TRƯỞNG ĐƠN VỊ</strong><br>
-                <i style="font-size: 12pt;">(Ký, ghi rõ họ tên và đóng dấu)</i><br>
-                <br><br><br><br><br>
-                <strong style="font-size: 14pt;">Họ và tên</strong>
-            </td>
-        </tr>
-    </table>
-    </div>"""
+    if format == 'nd30':
+        html += """
+        <table style="width: 100%; border-collapse: collapse; margin-top: 40px; border: none;">
+            <tr>
+                <td style="width: 50%; vertical-align: top; border: none; padding-right: 20px;">
+                    <i style="font-size: 12pt; font-weight: bold;">Nơi nhận:</i><br>
+                    <span style="font-size: 11pt;">
+                    - Như trên;<br>
+                    - Giám đốc, các Phó Giám đốc Sở;<br>
+                    - Lưu: VT, ...
+                    </span>
+                </td>
+                <td style="width: 50%; text-align: center; vertical-align: top; border: none;">
+                    <strong style="font-size: 14pt;">GIÁM ĐỐC</strong><br>
+                    <i style="font-size: 11pt;">(Ký, ghi rõ họ tên và đóng dấu)</i><br>
+                    <br><br><br><br><br>
+                    <strong style="font-size: 14pt;">Họ và tên</strong>
+                </td>
+            </tr>
+        </table>
+        </div>"""
+    else:
+        html += """
+        <table style="width: 100%; border-collapse: collapse; margin-top: 40px; border: none;">
+            <tr>
+                <td style="width: 50%; vertical-align: top; border: none; padding-right: 20px;">
+                    <i style="font-size: 12pt; font-weight: bold;">Nơi nhận:</i><br>
+                    <span style="font-size: 11pt;">
+                    - Như trên;<br>
+                    - Lưu: VT.
+                    </span>
+                </td>
+                <td style="width: 50%; text-align: center; vertical-align: top; border: none;">
+                    <strong style="font-size: 14pt;">THỦ TRƯỞNG ĐƠN VỊ</strong><br>
+                    <i style="font-size: 12pt;">(Ký, ghi rõ họ tên và đóng dấu)</i><br>
+                    <br><br><br><br><br>
+                    <strong style="font-size: 14pt;">Họ và tên</strong>
+                </td>
+            </tr>
+        </table>
+        </div>"""
     return {"html": html, "taskCount": len(tasks)}

@@ -1390,12 +1390,31 @@ class App {
         // Original HTML (we keep the inline styles because Word needs them for table formatting)
         let html = contentElement.innerHTML;
         
+        // Convert landscape section break placeholders into MS Word section breaks
+        html = html.replace(/<div class="landscape-section-break"><\/div>/g, "</div><br clear=all style='page-break-before:always; mso-break-type:section-break'><div class='Section2'>");
+        
         const style = `
             <style>
-                @page {
-                    size: 21cm 29.7cm;  /* A4 */
-                    margin: 2cm 2cm 2cm 3cm; /* Top, Right, Bottom, Left */
+                @page Section1 {
+                    size: 21cm 29.7cm;  /* A4 Portrait */
+                    margin: 2cm 2cm 2cm 3cm; /* Top, Right, Bottom, Left - NĐ 30 */
+                    mso-page-orientation: portrait;
+                    mso-header-margin: 1.27cm;
+                    mso-footer-margin: 1.27cm;
+                    mso-paper-source: 0;
                 }
+                div.Section1 { page: Section1; }
+                
+                @page Section2 {
+                    size: 29.7cm 21cm;  /* A4 Landscape */
+                    margin: 2cm 2cm 2cm 3cm;
+                    mso-page-orientation: landscape;
+                    mso-header-margin: 1.27cm;
+                    mso-footer-margin: 1.27cm;
+                    mso-paper-source: 0;
+                }
+                div.Section2 { page: Section2; }
+                
                 body { 
                     font-family: 'Times New Roman', serif; 
                     font-size: 14pt; 
@@ -1411,8 +1430,8 @@ class App {
             </style>
         `;
 
-        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title>" + style + "</head><body>";
-        const footer = "</body></html>";
+        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML To Doc</title>" + style + "</head><body><div class='Section1'>";
+        const footer = "</div></body></html>";
         const sourceHTML = header + html + footer;
         
         const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
