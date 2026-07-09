@@ -71,8 +71,8 @@ async def add_security_headers(request: Request, call_next):
         "font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
         "img-src 'self' data: blob: https://f1.hcm.edu.vn https://via.placeholder.com; "
         "connect-src 'self'; "
-        "frame-src * 'self' blob: data: https: http:; "
-        "object-src 'self' blob: data:; "
+        "frame-src 'self' blob: data:; "
+        "object-src 'none'; "
         "frame-ancestors 'self';"
     )
     # HSTS chỉ bật trong production (HTTPS) để tránh vỡ local HTTP dev
@@ -98,7 +98,7 @@ async def maintenance_middleware(request: Request, call_next):
                         decoded = jwt.decode(token, SECRET_KEY, algorithms=VALID_ALGORITHMS)
                         if decoded.get('role') == 'ADMIN':
                             is_admin = True
-                    except:
+                    except jwt.InvalidTokenError:
                         pass
                 if not is_admin:
                     return JSONResponse(status_code=503, content={"detail": "MAINTENANCE_MODE"})

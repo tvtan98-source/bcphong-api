@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@latest/dist/plugins/monthSelect/style.css">
-    <link rel="stylesheet" href="/css/style.css?v=4">
+    <link rel="stylesheet" href="/css/style.css?v=5">
 </head>
 
 <body>
@@ -717,6 +717,12 @@
                             <div class="action-bar">
                                 <button id="btn-create-task" class="btn-primary admin-only"><i class="fas fa-plus"></i>
                                     Thêm Nhiệm vụ</button>
+                                
+                                <div class="view-mode-toggles" style="margin-left: auto; margin-right: 15px;">
+                                    <button id="btn-view-detail" class="active-mode" onclick="window.app.toggleTaskViewMode('detail')"><i class="fas fa-list"></i> Xem Chi tiết</button>
+                                    <button id="btn-view-overview" onclick="window.app.toggleTaskViewMode('overview')"><i class="fas fa-building"></i> Xem Tổng thể</button>
+                                </div>
+
                                 <div class="export-actions admin-only"
                                     style="display: flex; gap: 10px; align-items: center;">
                                     <button class="btn-danger" id="btn-bulk-delete-tasks"
@@ -784,7 +790,7 @@
                                 </div>
                             </div>
 
-                            <div class="table-container glass-card mt-20" style="overflow-x: auto;">
+                            <div id="tasks-table-container" class="table-container glass-card mt-20" style="overflow-x: auto;">
                                 <table class="data-table">
                                     <thead id="tasks-thead">
                                         <!-- Dynamic headers -->
@@ -792,6 +798,10 @@
                                     <tbody id="tasks-tbody"></tbody>
                                 </table>
                                 <div id="tasks-pagination" class="pagination-container mt-10"></div>
+                            </div>
+                            
+                            <div id="tasks-overview-container" class="mt-20 hidden">
+                                <!-- Overview by department will be rendered here -->
                             </div>
                         </div>
 

@@ -7,7 +7,8 @@ class App {
         this.reports = [];
         this.users = [];
         this.tasks = [];
-        this.documents = [];
+        this.taskViewMode = 'detail';
+        this.dashboardTasks = [];
         this.taskCategories = [];
         this.reportCustomFields = [];
         this.cycleStats = null;
@@ -2502,6 +2503,142 @@ class App {
     }
 
     // --- TASKS LOGIC ---
+    toggleTaskViewMode(mode) {
+        this.taskViewMode = mode;
+        const btnDetail = document.getElementById('btn-view-detail');
+        const btnOverview = document.getElementById('btn-view-overview');
+        
+        if (mode === 'detail') {
+            if (btnDetail) {
+                btnDetail.classList.add('active-mode');
+            }
+            if (btnOverview) {
+                btnOverview.classList.remove('active-mode');
+            }
+            
+            const tblContainer = document.getElementById('tasks-table-container');
+            if (tblContainer) tblContainer.classList.remove('hidden');
+            const overviewContainer = document.getElementById('tasks-overview-container');
+            if (overviewContainer) overviewContainer.classList.add('hidden');
+        } else {
+            if (btnOverview) {
+                btnOverview.classList.add('active-mode');
+            }
+            if (btnDetail) {
+                btnDetail.classList.remove('active-mode');
+            }
+            
+            const tblContainer = document.getElementById('tasks-table-container');
+            if (tblContainer) tblContainer.classList.add('hidden');
+            const overviewContainer = document.getElementById('tasks-overview-container');
+            if (overviewContainer) overviewContainer.classList.remove('hidden');
+        }
+        this.renderTasksTable();
+    }
+
+    renderTasksOverview(tasks) {
+        const container = document.getElementById('tasks-overview-container');
+        if (!container) return;
+        container.innerHTML = '';
+        
+        // Group by department
+        const grouped = {};
+        tasks.forEach(t => {
+            const deptId = t.phong_chu_tri_id || 'unknown';
+            if (!grouped[deptId]) {
+                const dept = this.departments.find(d => String(d.id) === String(deptId));
+                grouped[deptId] = {
+                    name: dept ? dept.name : 'Chưa phân công',
+                    tasks: [],
+                    counts: { '1': 0, '2': 0, '3': 0, '4': 0 }
+                };
+            }
+            grouped[deptId].tasks.push(t);
+            const p = String(t.tien_do_thuc_hien);
+            if (grouped[deptId].counts[p] !== undefined) {
+                grouped[deptId].counts[p]++;
+            }
+        });
+
+        // Render cards
+        const sortedDeptIds = Object.keys(grouped).sort((a,b) => grouped[b].tasks.length - grouped[a].tasks.length);
+        sortedDeptIds.forEach(deptId => {
+            const group = grouped[deptId];
+            const total = group.tasks.length;
+            
+            let tasksHtml = '<div style="overflow-x: auto;"><table class="data-table mt-10" style="white-space: nowrap;"><thead><tr>' +
+                '<th>Tháng thực hiện</th>' +
+                '<th>Thông báo KL</th>' +
+                '<th>Số/Trích yếu</th>' +
+                '<th>Nội dung</th>' +
+                '<th>Người chỉ đạo</th>' +
+                '<th>Thời hạn</th>' +
+                '<th>Kết quả</th>' +
+                '<th>Tiến độ</th>' +
+                '</tr></thead><tbody>';
+            group.tasks.forEach(t => {
+                const progressLabels = {
+                    1: '<span class="badge bg-info">Đang thực hiện - Trong hạn</span>',
+                    2: '<span class="badge bg-danger">Đang thực hiện - Trễ hạn</span>',
+                    3: '<span class="badge bg-success">Hoàn thành - Đúng hạn</span>',
+                    4: '<span class="badge bg-danger">Hoàn thành - Trễ hạn</span>'
+                };
+                
+                const formatMonthVN = (m) => m ? 'Tháng ' + String(m).split('-').reverse().join('/') : '';
+                const formatDate = (dateStr) => {
+                    if (!dateStr) return '';
+                    const dt = new Date(dateStr);
+                    if (isNaN(dt.getTime())) return '';
+                    return `${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}/${dt.getFullYear()}`;
+                };
+                
+                let directorName = t.nguoi_chi_dao || '';
+                if (this.directors && this.directors.length > 0) {
+                    const d = this.directors.find(x => x.id === t.nguoi_chi_dao);
+                    if (d) directorName = d.name;
+                }
+
+                tasksHtml += `
+                    <tr>
+                        <td>${formatMonthVN(t.thang_thuc_hien)}</td>
+                        <td>${t.thong_bao_ket_luan || ''}</td>
+                        <td style="white-space: normal; min-width: 150px;">${t.so_phat_hanh ? '<strong>' + t.so_phat_hanh + '</strong><br/>' : ''}${t.trich_yeu || ''}</td>
+                        <td style="white-space: normal; min-width: 250px;">${t.noi_dung || t.noi_dung_chi_dao || ''}</td>
+                        <td>${directorName}</td>
+                        <td>${formatDate(t.thoi_han_yeu_cau) || formatDate(t.thoi_han_hoan_thanh) || ''}</td>
+                        <td style="white-space: normal; min-width: 200px;">${t.ket_qua_thuc_hien || ''}</td>
+                        <td>${progressLabels[t.tien_do_thuc_hien] || ''}</td>
+                    </tr>
+                `;
+            });
+            tasksHtml += '</tbody></table></div>';
+
+            const card = document.createElement('div');
+            card.className = 'glass-card mb-20';
+            card.style = 'padding: 0; overflow: hidden;';
+            card.innerHTML = `
+                <div class="overview-dept-header" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 15px 20px; background: rgba(255,255,255,0.05); transition: background 0.3s;" onmouseover="this.style.background='rgba(255,255,255,0.2)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                    <h3 style="margin: 0; color: var(--primary-color); font-size: 1.1em;"><i class="fas fa-building"></i> ${group.name} (Tổng: ${total})</h3>
+                    <div class="overview-stats" style="display: flex; gap: 10px; align-items: center;">
+                        <span class="badge bg-info">Trong hạn: ${group.counts['1']}</span>
+                        <span class="badge bg-danger">Trễ hạn: ${group.counts['2']}</span>
+                        <span class="badge bg-success">HT Đúng hạn: ${group.counts['3']}</span>
+                        <span class="badge bg-danger">HT Trễ hạn: ${group.counts['4']}</span>
+                        <i class="fas fa-chevron-down" style="margin-left: 10px; color: #999;"></i>
+                    </div>
+                </div>
+                <div class="overview-dept-content hidden" style="padding: 15px 20px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    ${tasksHtml}
+                </div>
+            `;
+            container.appendChild(card);
+        });
+        
+        if (sortedDeptIds.length === 0) {
+            container.innerHTML = '<div style="text-align: center; padding: 30px; color: #999; background: var(--glass-bg); border-radius: 8px;">Không có nhiệm vụ nào</div>';
+        }
+    }
+
     async loadTasks() {
         try {
             // Load custom fields first to render dynamic table headers properly
@@ -2599,6 +2736,14 @@ class App {
                 (t.ket_qua_thuc_hien && t.ket_qua_thuc_hien.toLowerCase().includes(search)) ||
                 (t.noi_dung_chi_dao && t.noi_dung_chi_dao.toLowerCase().includes(search))
             );
+        }
+        
+        if (this.taskViewMode === 'overview') {
+            this.renderTasksOverview(filteredTasks);
+            // Hide pagination container when in overview mode
+            const paginationContainer = document.getElementById('tasks-pagination');
+            if (paginationContainer) paginationContainer.innerHTML = '';
+            return;
         }
         
         const progressLabels = {

@@ -35,6 +35,17 @@ def _get_gemini_client() -> genai.Client:
     return _gemini_client
 
 
+def _validate_message(message: str) -> None:
+    """Kiểm tra tin nhắn hợp lệ trước khi gửi cho AI."""
+    if not message:
+        raise HTTPException(status_code=400, detail="Tin nhắn không được để trống")
+    if len(message) > _MAX_MESSAGE_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Tin nhắn quá dài. Tối đa {_MAX_MESSAGE_LENGTH} ký tự.",
+        )
+
+
 @router.post("/chat")
 @_limiter.limit("10/minute")
 async def ai_chat(request: Request, user: dict = Depends(RequireRole(['ADMIN']))):
@@ -42,14 +53,7 @@ async def ai_chat(request: Request, user: dict = Depends(RequireRole(['ADMIN']))
 
     data = await request.json()
     user_message = data.get("message", "").strip()
-
-    if not user_message:
-        raise HTTPException(status_code=400, detail="Tin nhắn không được để trống")
-    if len(user_message) > _MAX_MESSAGE_LENGTH:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Tin nhắn quá dài. Tối đa {_MAX_MESSAGE_LENGTH} ký tự.",
-        )
+    _validate_message(user_message)
 
     # Thu thập dữ liệu ngữ cảnh
     tasks = read_data('tasks')
@@ -76,14 +80,22 @@ async def ai_chat(request: Request, user: dict = Depends(RequireRole(['ADMIN']))
             1: 'Đang thực hiện - Trong hạn',
             2: 'Đang thực hiện - Trễ hạn',
             3: 'Hoàn thành - Đúng hạn',
-            4: 'Hoàn thành - Trễ hạn'
+            4: 'Hoàn thành - Trễ hạn',
         }
         status = status_map.get(t.get('tien_do_thuc_hien'), 'Không xác định')
 
-        content = t.get('noi_dung_chi_dao') or t.get('noi_dung') or t.get('thong_bao_ket_luan') or 'Không có nội dung'
+        content = (
+            t.get('noi_dung_chi_dao')
+            or t.get('noi_dung')
+            or t.get('thong_bao_ket_luan')
+            or 'Không có nội dung'
+        )
         deadline = t.get('thoi_han_hoan_thanh') or t.get('thoi_han_yeu_cau') or 'Không có hạn'
 
-        line = f"- Nhiệm vụ: '{content}', Phòng chủ trì: {dept_name}, Người chỉ đạo: {dir_name}, Hạn: {deadline}, Trạng thái: {status}"
+        line = (
+            f"- Nhiệm vụ: '{content}', Phòng chủ trì: {dept_name}, "
+            f"Người chỉ đạo: {dir_name}, Hạn: {deadline}, Trạng thái: {status}"
+        )
         context_lines.append(line)
 
     context_str = "\n".join(context_lines)
@@ -111,35 +123,9 @@ Lưu ý quan trọng:
         return {"response": response.text}
     except Exception as e:
         logger.error("[AI] ai_chat error for user %s: %s", user.get('id'), e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Lỗi kết nối AI. Chi tiết: {str(e)}")
-import urllib.request
-import urllib.error
-import json
-from fastapi.responses import JSONResponse
+        raise HTTPException(status_code=500, detail="Lỗi kết nối AI. Vui lòng thử lại sau.")
 
-@router.post("/proxy-fetch")
-async def proxy_fetch(request: Request):
-    """Proxy HTTP requests to bypass browser CORS/Adblockers"""
-    data = await request.json()
-    url = data.get("url")
-    headers = data.get("headers", {})
-    body = data.get("body")
-    
-    req = urllib.request.Request(url, data=body.encode('utf-8') if body else None, headers=headers, method=data.get("method", "POST"))
-    try:
-        with urllib.request.urlopen(req) as response:
-            resp_body = response.read()
-            return JSONResponse(status_code=response.status, content=json.loads(resp_body))
-    except urllib.error.HTTPError as e:
-        resp_body = e.read()
-        try:
-            return JSONResponse(status_code=e.code, content=json.loads(resp_body))
-        except:
-            return JSONResponse(status_code=e.code, content={"error": resp_body.decode('utf-8')})
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
-# Triggers hot-reload
 @router.post("/chat-report")
 @_limiter.limit("10/minute")
 async def ai_chat_report(request: Request, user: dict = Depends(verify_token)):
@@ -150,13 +136,7 @@ async def ai_chat_report(request: Request, user: dict = Depends(verify_token)):
     cycle_id = data.get("cycleId", "")
     dept_id = data.get("deptId", "")
 
-    if not user_message:
-        raise HTTPException(status_code=400, detail="Tin nhắn không được để trống")
-    if len(user_message) > _MAX_MESSAGE_LENGTH:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Tin nhắn quá dài. Tối đa {_MAX_MESSAGE_LENGTH} ký tự.",
-        )
+    _validate_message(user_message)
 
     # Thu thập dữ liệu ngữ cảnh
     reports = read_data('reports')
@@ -182,14 +162,18 @@ async def ai_chat_report(request: Request, user: dict = Depends(verify_token)):
             'DRAFT': 'Bản nháp',
             'SUBMITTED': 'Đã gửi',
             'APPROVED': 'Đã duyệt',
-            'REJECTED': 'Đã trả lại'
+            'REJECTED': 'Đã trả lại',
         }
         status = status_map.get(r.get('status'), 'Không xác định')
 
         main_works = r.get('mainAgencyWorks') or 'Không có nội dung'
         focus_works = r.get('focusWorksThisWeek') or 'Không có nội dung'
 
-        line = f"- Báo cáo của phòng: {dept_name}, Trạng thái: {status}\n  + Kết quả: {main_works[:200]}...\n  + Trọng tâm: {focus_works[:200]}..."
+        line = (
+            f"- Báo cáo của phòng: {dept_name}, Trạng thái: {status}\n"
+            f"  + Kết quả: {main_works[:200]}...\n"
+            f"  + Trọng tâm: {focus_works[:200]}..."
+        )
         context_lines.append(line)
 
     context_str = "\n".join(context_lines)
@@ -217,4 +201,4 @@ Lưu ý quan trọng:
         return {"response": response.text}
     except Exception as e:
         logger.error("[AI] ai_chat_report error for user %s: %s", user.get('id'), e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Lỗi kết nối AI. Chi tiết: {str(e)}")
+        raise HTTPException(status_code=500, detail="Lỗi kết nối AI. Vui lòng thử lại sau.")

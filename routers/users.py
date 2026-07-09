@@ -6,6 +6,8 @@ from pydantic import BaseModel, validator
 
 from data.db import read_data, write_data, pwd_context
 from middlewares.auth import verify_token, RequireRole
+from utils.validators import validate_password_strength
+
 
 router = APIRouter(prefix="/api/users", tags=["users"])
 
@@ -34,11 +36,7 @@ class UserCreate(BaseModel):
 
     @validator('password')
     def password_min_length(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError('Mật khẩu phải có ít nhất 8 ký tự.')
-        if not any(c.isdigit() or c.isupper() for c in v):
-            raise ValueError('Mật khẩu phải chứa ít nhất 1 chữ số hoặc 1 chữ hoa.')
-        return v
+        return validate_password_strength(v)
 
     @validator('role')
     def role_valid(cls, v: str) -> str:
@@ -62,10 +60,7 @@ class UserUpdate(BaseModel):
     @validator('password')
     def password_min_length(cls, v: Optional[str]) -> Optional[str]:
         if v is not None:
-            if len(v) < 8:
-                raise ValueError('Mật khẩu phải có ít nhất 8 ký tự.')
-            if not any(c.isdigit() or c.isupper() for c in v):
-                raise ValueError('Mật khẩu phải chứa ít nhất 1 chữ số hoặc 1 chữ hoa.')
+            validate_password_strength(v)
         return v
 
 
@@ -74,11 +69,7 @@ class UserPasswordUpdate(BaseModel):
 
     @validator('newPassword')
     def password_min_length(cls, v: str) -> str:
-        if len(v) < 8:
-            raise ValueError('Mật khẩu phải có ít nhất 8 ký tự.')
-        if not any(c.isdigit() or c.isupper() for c in v):
-            raise ValueError('Mật khẩu phải chứa ít nhất 1 chữ số hoặc 1 chữ hoa.')
-        return v
+        return validate_password_strength(v)
 
 
 @router.get("")

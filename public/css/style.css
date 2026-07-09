@@ -151,18 +151,22 @@ h3 {
 }
 
 .glass-card {
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--glass-border);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-top: 1px solid rgba(255, 255, 255, 1);
+    border-left: 1px solid rgba(255, 255, 255, 1);
     border-radius: 16px;
     padding: 24px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+    margin-bottom: 7px;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
 }
 
 /* Login View */
@@ -954,13 +958,14 @@ button:active {
 
 @media (max-width: 768px) {
 
-    /* Mobile */
+    /* Mobile Sidebar */
     .sidebar {
         position: fixed;
-        left: -260px;
+        left: -280px;
         height: 100%;
         box-shadow: var(--glass-shadow);
         z-index: 1000;
+        transition: all 0.3s ease;
     }
 
     .sidebar.open {
@@ -973,38 +978,99 @@ button:active {
     }
 
     .topbar {
-        padding: 15px;
+        padding: 10px 15px;
     }
 
     #page-title {
         font-size: 1.1rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 60%;
     }
 
     #clock {
         font-size: 0.8rem;
     }
 
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
+    /* Layout Grids */
+    .stats-grid,
     .grid-2,
     .grid-1-2 {
         grid-template-columns: 1fr;
     }
 
+    /* Filter & Action Bars */
+    .filter-bar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .filter-bar .modern-select {
+        width: 100%;
+        min-width: 100% !important;
+    }
+
+    .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .action-bar .view-mode-toggles {
+        width: 100%;
+        margin: 0 !important;
+        display: flex;
+        justify-content: stretch;
+    }
+
+    .view-mode-toggles button {
+        flex: 1;
+        text-align: center;
+        padding: 10px 5px;
+    }
+
+    .action-bar .export-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: stretch;
+    }
+
+    .export-actions button,
+    #btn-create-task {
+        flex: 1;
+        min-width: 45%;
+        margin-bottom: 5px;
+    }
+
+    /* Spacing & Padding */
     .content-body {
         padding: 10px !important;
     }
 
-    .glass-modal {
-        padding: 20px !important;
-        width: 95% !important;
-        margin: 0 auto;
-    }
-
     .glass-card {
         padding: 15px !important;
+    }
+
+    /* Modals */
+    .glass-modal {
+        width: 95% !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+        margin: 5vh auto 0 auto !important;
+        padding: 15px !important;
+        box-sizing: border-box;
+    }
+
+    /* Table Fixes */
+    .table-container {
+        border-radius: 8px;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 10px 8px;
+        font-size: 0.9rem;
     }
 
     /* Header scaling */
@@ -1024,10 +1090,27 @@ button:active {
 
     .login-box {
         padding: 20px;
+        width: 90%;
     }
 
     .hidden-mobile {
         display: none !important;
+    }
+
+    /* AI Chat Widget Mobile */
+    #ai-chat-window {
+        width: 100% !important;
+        height: 100% !important;
+        top: 0 !important;
+        left: 0 !important;
+        transform: none !important;
+        border-radius: 0 !important;
+        max-width: none !important;
+    }
+
+    #ai-chat-window.hidden {
+        transform: translateY(100%) !important;
+        opacity: 0;
     }
 }
 
@@ -2231,6 +2314,48 @@ footer.app {
         width: 100%;
     }
 
+    .form-group.horizontal select {
+        flex: 2;
+    }
+}
+
+/* Professional View Mode Toggles */
+.view-mode-toggles {
+    background: rgb(254 254 254 / 75%);
+    border-radius: 8px;
+    padding: 4px;
+    display: flex;
+    gap: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.view-mode-toggles button {
+    border: none !important;
+    background: transparent !important;
+    color: #999;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.view-mode-toggles button:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.view-mode-toggles button.active-mode {
+    background: linear-gradient(135deg, var(--primary), var(--info)) !important;
+    color: white !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 768px) {
     .modern-select {
         width: 100%;
     }

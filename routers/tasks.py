@@ -30,7 +30,7 @@ _TASK_ALLOWED_CREATE_FIELDS = {
     'thoi_han_yeu_cau', 'phong_chu_tri_id', 'phong_phoi_hop_ids',
     'tien_do_thuc_hien', 'ngay_xac_nhan_hoan_thanh',
     'so_van_ban_so_phat_hanh', 'ly_do_qua_han', 'ket_qua_thuc_hien',
-    'kho_khan_kien_nghi', 'so_van_ban_da_tham_muu'
+    'kho_khan_kien_nghi', 'so_van_ban_da_tham_muu',
     'custom_attributes',
 }
 
@@ -65,7 +65,6 @@ def _map_header_to_field(header_name: str) -> Optional[str]:
     if 'khó khăn' in h or 'kiến nghị' in h: return 'kho_khan_kien_nghi'
     if 'thông báo kết luận' in h: return 'thong_bao_ket_luan'
     if 'số văn bản đã tham mưu' in h: return 'so_van_ban_da_tham_muu'
-    if 'lý do quá hạn' in h: return 'ly_do_qua_han'
     return None
 
 

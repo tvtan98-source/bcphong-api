@@ -11,6 +11,8 @@ from slowapi.util import get_remote_address
 from data.db import read_data, write_data, pwd_context
 from middlewares.auth import SECRET_KEY, verify_token
 from utils.audit import log_system_change
+from utils.validators import validate_password_strength
+
 
 logger = logging.getLogger(__name__)
 
@@ -25,12 +27,8 @@ _limiter = Limiter(key_func=get_remote_address)
 
 
 def _validate_password_strength(v: str) -> str:
-    """Mật khẩu phải có ít nhất 8 ký tự và chứa ít nhất 1 chữ số hoặc 1 chữ hoa."""
-    if len(v) < 8:
-        raise ValueError('Mật khẩu phải có ít nhất 8 ký tự.')
-    if not any(c.isdigit() or c.isupper() for c in v):
-        raise ValueError('Mật khẩu phải chứa ít nhất 1 chữ số hoặc 1 chữ hoa.')
-    return v
+    """Wrapper gọi từ utils.validators — giữ lại tên hàm cho tương thích nội bộ."""
+    return validate_password_strength(v)
 
 
 class LoginRequest(BaseModel):
@@ -118,7 +116,12 @@ def login(request: Request, req: LoginRequest, response: Response):
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie(key="token")
+    response.delete_cookie(
+        key="token",
+        httponly=True,
+        secure=_COOKIE_SECURE,
+        samesite='Strict',
+    )
     return {"message": "Đăng xuất thành công"}
 
 
